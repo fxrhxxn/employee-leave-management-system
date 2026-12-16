@@ -1,6 +1,6 @@
 # Employee Leave Management System (ELMS)
 
-> **Status:** Stage 00 approved; Stage 01 — Development Environment and Project Foundations started, 16 December 2026 (Mauritius). No application installation, implementation, deployment or runtime QA has been verified yet.
+> **Status:** Stage 00 approved; Stage 01 development foundations implemented and locally verified on 16 December 2026 (Mauritius). Business functionality, custom user model, initial database migrations, authentication, seed data and end-to-end acceptance testing remain pending.
 
 ## Product vision and context
 
@@ -71,18 +71,18 @@ Request state: Pending → Approved (all approved), Rejected (all rejected), Par
 
 ## Framework choices and logical architecture
 
-- **Frontend:** Next.js, React, TypeScript, App Router (planned), Tailwind CSS and shadcn/ui. Independent ELMS identity inspired by energy-industry colours, not an official company product; no Grubbs logo.
+- **Frontend:** Next.js, React, TypeScript, App Router, Tailwind CSS and shadcn/ui. Independent ELMS identity inspired by energy-industry colours, not an official company product; no Grubbs logo.
 - **Backend:** Python, Django, Django REST Framework (DRF), Django ORM; business rules and permissions enforced server-side.
 - **Persistence:** PostgreSQL with migrations, repeatable synthetic seed and named volume.
-- **Authentication:** Django session-based authentication with CSRF protection including unauthenticated login; proposed same-origin `/api/` forwarding from Next.js to Django. Validate cookie/origin forwarding during setup; no custom password hashing. Production HTTPS and cookie settings will be documented separately from local assessment setup.
-- **Tooling:** uv, npm, Git/GitHub, Docker Compose, GitHub Projects and Issues. Choose supported versions and pin dependencies during environment check; no invented version numbers.
+- **Authentication:** Django session-based authentication with CSRF protection including unauthenticated login; same-origin `/api/` forwarding from Next.js to Django (health endpoint verified). Validate cookie/origin forwarding and CSRF enforcement during authentication implementation; no custom password hashing. Production HTTPS and cookie settings will be documented separately from local assessment setup.
+- **Tooling:** uv, npm, Git/GitHub, Docker Compose, GitHub Projects and Issues. Resolved versions are recorded below; application dependency lockfiles are committed.
 
 ```text
 Desktop / mobile browser
          |
-Next.js frontend (same-origin API forwarding planned)
+Next.js frontend (same-origin API forwarding implemented)
          |
-Django REST API (authentication, permissions, validation, transactions)
+Django REST API (health endpoint implemented; business endpoints planned)
          |
 PostgreSQL (persistent named volume)
 ```
@@ -119,7 +119,12 @@ The candidate selected the product direction over three discovery rounds and fin
 
 ### Changes after baseline
 
-None yet. Record future entries with date, decision ID, old/new behaviour, rationale, scope impact and actual verification.
+| Date | Decision | Rationale and verification |
+|---|---|---|
+| 16 Dec 2026 | D18 — Use trailing slashes consistently and proxy `/api/:path*/` through Next.js (D06 implementation). | Align with Django URL conventions. Direct/proxied GET returned 200, slashless request redirected once (308 → 200), POST to GET-only health endpoint returned 405; browser fetch confirmed by candidate. Authentication/CSRF not yet tested. |
+| 16 Dec 2026 | D19 — Defer initial Django migrations until the custom user model is defined. | Avoid replacing the default user table after migration. T05 migration reproducibility is carried into T06; no initial migrations applied yet. |
+| 16 Dec 2026 | D20 — Temporarily pin ESLint 9.39.5. | ESLint 10 conflicted with three plugin peer ranges. Pin resolved dependency tree, lint and build passed; package reported unsupported. Revisit before submission if a compatible supported version is available. |
+
 
 ## Initial ordered delivery plan (16 December 2026)
 
@@ -181,11 +186,108 @@ These dates are targets, not claims of completion. Learn → design → implemen
 | Missing evidence or misunderstood AI code | Update tracker and decisions, keep actual QA evidence, review and explain code |
 | Time pressure | Reserve final QA/handover window; explicitly disclose incomplete work |
 
-## Getting started (to complete during implementation)
+## Getting started
 
-Application is not yet implemented. Replace this section with verified prerequisites and versions, extra dependencies, clone/env setup, Docker Compose build/start, migrations, repeatable seed data, actual application URLs and synthetic credentials. Explain automatic vs manual steps, applicable test commands, normal stop/persistence vs separately labelled destructive reset. Record clean-checkout results and any unverified instructions. No commands are claimed working yet.
+### Development stack (verified locally, 16 December 2026)
 
-## Verification and QA — planned; no results yet
+| Component | Version |
+|---|---|
+| Node.js / npm | 26.13.0 / 12.2.3 |
+| Next.js / React / TypeScript | 16.5.2 / 19.3.1 / 5.9.3 |
+| Tailwind CSS / shadcn CLI | 4.3.3 / 4.24.1 |
+| ESLint | 9.39.5 (temporary compatibility pin; unsupported) |
+| Python / uv | 3.12.16 / 0.13.7 |
+| Django / Django REST Framework | 5.2.20 LTS / 3.18.3 |
+| PostgreSQL / psycopg | 17.12 / 3.3.10 |
+| Docker Engine / Compose | 29.10.2 / v5.8.1 |
+| Git | 2.45.1.windows.1 |
+
+### Prerequisites and local configuration
+
+Git and a running Docker installation with Compose are required for container-based development. Local Node.js/npm and Python/uv are useful for running lint, builds and Django commands outside containers; the container images supply their own runtimes. The verified environment was Windows with Docker Desktop and WSL 2.
+
+Clone the repository (access required while private), enter its root directory, and copy the example environment file **only if** you have no existing local configuration. In PowerShell:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Edit `.env` and set a unique non-empty `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD` (generate them locally using a secure random generator, for example Python's `secrets.token_urlsafe(48)`). Do not commit the real values. Example database settings are `elms`, `elms_user`, host `127.0.0.1` and host port `5433`. Compose uses `db:5432` for Django inside the Docker network; do not alter initialized database credentials without coordinating the database change.
+
+### Start the development services
+
+```bash
+docker compose up -d --build --wait
+docker compose ps
+```
+
+The individual build, start and communication checks have been verified locally; the combined fresh-clone procedure remains to be verified. The Dockerfiles run development servers, not production servers.
+
+| Service | Address |
+|---|---|
+| Next.js starter page | http://localhost:3000/ |
+| Django direct health check | http://localhost:8000/api/health/ |
+| Same-origin health check | http://localhost:3000/api/health/ |
+| PostgreSQL (host-only mapping, default) | 127.0.0.1:5433 |
+
+The browser uses relative URLs such as `/api/health/`. Next.js forwards to `http://backend:8000` in Compose and falls back to `http://127.0.0.1:8000` for local development. Ports are bound to loopback; physical mobile access and production deployment are not yet configured.
+
+### Verification commands
+
+From the root:
+
+```bash
+docker compose config --quiet
+docker compose ps
+curl -i -H "Accept: application/json" http://localhost:3000/api/health/
+```
+
+Use `curl.exe` instead of `curl` in Windows PowerShell 5.1. Expected health response: HTTP 200 and `{"status":"ok"}`. For frontend checks, enter `frontend/`, run `npm ci` if installing locally, then `npm run lint`, `npx tsc --noEmit` and `npm run build`. For local backend checks, enter `backend/`, run `uv sync --locked` and `uv run --env-file ../.env python manage.py check`.
+
+### Normal shutdown and persistence
+
+```bash
+docker compose down
+```
+
+Normal shutdown removes containers and the Compose network but preserves the named `postgres_data` volume. Use `docker compose up -d --wait` to recreate the services. If application code changes, rebuild the affected image.
+
+### Destructive database reset — not normal shutdown
+
+**Warning:** The following command removes Compose-managed data volumes, including the PostgreSQL data volume. It destroys stored ELMS records. Never run it as part of ordinary shutdown; use it only for an intentional reset with no required data (or after a verified backup).
+
+```bash
+docker compose down -v
+```
+
+This destructive command was documented, not executed during Stage 01.
+
+### Current limitations
+
+Initial migrations are deliberately deferred until the custom user model is configured. There are no synthetic accounts, login or leave workflows yet. Full clean-checkout installation, migrations, seed data, authenticated API and end-to-end user testing will be verified before submission.
+
+## Verification and QA
+
+### Stage 01 — Foundation verification (16 December 2026)
+
+| Verification | Actual result |
+|---|---|
+| Next.js development server, ESLint, TypeScript and production build | Passed |
+| Django system checks | Passed |
+| PostgreSQL connection through psycopg/Django | Passed; database `elms`, user `elms_user` |
+| Docker image builds, service startup and communication | Passed |
+| Named volume persistence | Passed; SQL probe survived full container removal and recreation; probe removed afterward |
+| Running container image consistency | Passed; both matched latest locally built image |
+| Direct and proxied health endpoint | HTTP 200, `{"status":"ok"}` |
+| Slashless API request | HTTP 308 then 200 |
+| POST to GET-only health endpoint | HTTP 405 |
+| Browser fetch to `/api/health/` | Passed (candidate confirmed corrected request) |
+| Initial migrations and repeatability | Deferred to custom user model (T06) |
+| Fresh-clone setup | Pending |
+
+Evidence: candidate-provided PowerShell/Docker outputs and browser confirmation, reviewed against committed repository configuration by ChatGPT; no independent runtime execution by the reviewer. See [T05](https://github.com/fxrhxxn/employee-leave-management-system/issues/5).
+
+### End-to-end QA plan — not yet executed
 
 Execute manual end-to-end and direct API/database checks; add reproducible evidence for important results. Expand each row with actual test data and steps when executing. Automated tests complement manual QA.
 
@@ -207,16 +309,22 @@ Execute manual end-to-end and direct API/database checks; add reproducible evide
 
 ### Defects, fixes and retests
 
-None recorded; runtime QA has not started. Record actual defects, fixes, retests and remaining gaps here. Link supporting evidence under `docs/evidence/` as created. No test pass is inferred from design.
+- WSL was initially disabled/corrupted; enabled the feature and repaired WSL (3.0.5), then verified Docker with hello-world.
+- ESLint 10 peer dependency conflicts resolved by temporarily pinning ESLint 9.39.5; lint, build and dependency-tree checks passed. Unsupported version remains a limitation.
+- Dockerfile casing corrected in Compose to match the committed filenames; subsequent build succeeded on Windows. Linux clean-checkout verification remains pending.
+- Earlier stale/unusual Docker container image references resolved by recreating containers; matching image IDs verified.
+- Browser test initially requested `/api/healthy/` (404/HTML response); corrected to `/api/health/`, candidate confirmed success.
+- Business functionality and end-to-end QA remain pending. No test pass is inferred from design.
 
 ## Effort and AI usage
 
 | Date | Activity | Approximate actual effort | AI assistance | Checks |
 |---|---|---|---|---|
 | 15–16 Dec | Assessment analysis, product discovery and planning | Approximately 4 hours (candidate-reported) | ChatGPT: alternatives, requirements, plan draft | Candidate selected decisions and approved the planning baseline on 16 December |
+| 16 Dec | Stage 01 — environment, scaffolding, containerisation and API routing | Approximately 3 hours (candidate-reported) | ChatGPT: theory, configuration/code suggestions, troubleshooting, GitHub review and documentation | Candidate executed local checks, reviewed outputs and authorised finalisation; reviewer did not execute containers independently |
 
 During implementation record actual time, tool and contribution (including Codex if used), manual/code checks and known limitations. Do not invent hours or verification. AI-assisted work remains the candidate's responsibility. Full chat logs are unnecessary.
 
 ## Handover and limitations
 
-Stage 00 completed and approved by the candidate on 16 December 2026: README, GitHub project board, issues and copyright notice reviewed; approximate planning effort reported as four hours. Repository and linked Kanban board created privately; planning files committed and 24 issues imported. Stage 01 has started with environment verification (T03); framework versions, actual setup, source implementation, sample accounts, QA, PR and final tracker evidence remain pending until verified. No official company policy, production readiness, legal compliance, cloud deployment or full HR functionality is claimed. Review repository history for secrets, personal data, and recruitment correspondence before making public; submit via the prescribed channel only after candidate confirmation. See [NOTICE.md](NOTICE.md) for evaluation-only permissions.
+Stage 00 completed and approved by the candidate on 16 December 2026: README, GitHub project board, issues and copyright notice reviewed; approximate planning effort reported as four hours. Repository and linked Kanban board created privately; planning files committed and 24 issues imported. Stage 01 foundation implementation and local infrastructure verification completed on 16 December 2026 (approximately three hours, candidate-reported). The candidate authorised documentation and merge-commit finalisation. T05 remains open for the initial migration reproducibility check after T06; Stage 02 may begin because its infrastructure prerequisites are satisfied. Sample accounts, authentication, leave workflow, clean-checkout and end-to-end QA remain pending. No official company policy, production readiness, legal compliance, cloud deployment or full HR functionality is claimed. Review repository history for secrets, personal data, and recruitment correspondence before making public; submit via the prescribed channel only after candidate confirmation. See [NOTICE.md](NOTICE.md) for evaluation-only permissions.
