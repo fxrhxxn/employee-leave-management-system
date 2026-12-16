@@ -1,0 +1,33 @@
+# Private configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# JavaScript
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Local tooling and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local database artifacts
+*.sqlite3
+*.sqlite3-journal
