@@ -1,6 +1,6 @@
 # Employee Leave Management System (ELMS)
 
-> **Status:** Stage 00 — initial planning baseline, 16 December 2026 (Mauritius). No application implementation, installation, deployment or runtime QA has been completed yet.
+> **Status:** Stage 00 approved; Stage 01 — Development Environment and Project Foundations started, 16 December 2026 (Mauritius). No application installation, implementation, deployment or runtime QA has been verified yet.
 
 ## Product vision and context
 
@@ -213,10 +213,10 @@ None recorded; runtime QA has not started. Record actual defects, fixes, retests
 
 | Date | Activity | Approximate actual effort | AI assistance | Checks |
 |---|---|---|---|---|
-| 15–16 Dec | Assessment analysis, product discovery and planning | Candidate to record | ChatGPT: alternatives, requirements, plan draft | Candidate selected decisions; final plan requires candidate review |
+| 15–16 Dec | Assessment analysis, product discovery and planning | Approximately 4 hours (candidate-reported) | ChatGPT: alternatives, requirements, plan draft | Candidate selected decisions and approved the planning baseline on 16 December |
 
 During implementation record actual time, tool and contribution (including Codex if used), manual/code checks and known limitations. Do not invent hours or verification. AI-assisted work remains the candidate's responsibility. Full chat logs are unnecessary.
 
 ## Handover and limitations
 
-Current stage is planning only. Framework versions, actual setup, source implementation, sample accounts, QA, PR and final tracker evidence remain pending until verified. Repository and linked Kanban board created privately; planning files committed and 24 issues imported. Candidate review of the planning baseline and effort record remains pending. No official company policy, production readiness, legal compliance, cloud deployment or full HR functionality is claimed. Review repository history for secrets, personal data, and recruitment correspondence before making public; submit via the prescribed channel only after candidate confirmation. See [NOTICE.md](NOTICE.md) for evaluation-only permissions.
+Stage 00 completed and approved by the candidate on 16 December 2026: README, GitHub project board, issues and copyright notice reviewed; approximate planning effort reported as four hours. Repository and linked Kanban board created privately; planning files committed and 24 issues imported. Stage 01 has started with environment verification (T03); framework versions, actual setup, source implementation, sample accounts, QA, PR and final tracker evidence remain pending until verified. No official company policy, production readiness, legal compliance, cloud deployment or full HR functionality is claimed. Review repository history for secrets, personal data, and recruitment correspondence before making public; submit via the prescribed channel only after candidate confirmation. See [NOTICE.md](NOTICE.md) for evaluation-only permissions.
