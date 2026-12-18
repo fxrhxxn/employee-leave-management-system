@@ -30,31 +30,38 @@ class LeaveRequest(models.Model):
             raise ValidationError({'explanation': 'An explanation is required.'})
 
     @property
+    def date_records(self):
+        """Use the response snapshot when present; ordinary instances stay live."""
+        if hasattr(self, '_response_dates'):
+            return self._response_dates
+        return list(self.dates.all())
+
+    @property
     def status(self):
         if self.cancelled_at:
             return 'CANCELLED'
-        decisions = set(self.dates.values_list('decision', flat=True))
+        decisions = {day.decision for day in self.date_records}
         if not decisions or 'PENDING' in decisions:
             return 'PENDING'
         return next(iter(decisions)) if len(decisions) == 1 else 'PARTIALLY_APPROVED'
 
     @property
     def start_date(self):
-        return self.dates.aggregate(value=models.Min('date'))['value']
+        return min((day.date for day in self.date_records), default=None)
 
     @property
     def end_date(self):
-        return self.dates.aggregate(value=models.Max('date'))['value']
+        return max((day.date for day in self.date_records), default=None)
 
     @property
     def total_days(self):
-        return sum((day.days for day in self.dates.all()), Decimal('0'))
+        return sum((day.days for day in self.date_records), Decimal('0'))
 
     @property
     def approved_days(self):
         if self.cancelled_at:
             return Decimal('0')
-        return sum((day.days for day in self.dates.filter(decision='APPROVED')), Decimal('0'))
+        return sum((day.days for day in self.date_records if day.decision == 'APPROVED'), Decimal('0'))
 
 
 class LeaveRequestDate(models.Model):

@@ -1,6 +1,6 @@
 # Employee Leave Management System (ELMS)
 
-> **Status:** Stage 00 approved; Stage 01 development foundations implemented and locally verified on 16 December 2026 (Mauritius). Stage 02 database foundation is implemented: custom users, initial migrations, synthetic seed data and leave models. Targeted pre-commit remediation is implemented and locally verified against PostgreSQL (24 foundation tests passed). Stage 03 authentication and role routing are implemented and locally verified (37 backend tests, frontend checks and headless browser flows). Developer-confirmed Docker checks and all 11 manual authentication scenarios passed. Post-restart authentication remains unconfirmed; leave workflows and clean-checkout reproducibility remain outstanding, with clean-checkout verification scheduled for final project QA.
+> **Status:** Stage 00 approved; Stage 01 development foundations implemented and locally verified on 16 December 2026 (Mauritius). Stage 02 database foundation is implemented: custom users, initial migrations, synthetic seed data and leave models. Targeted pre-commit remediation is implemented and locally verified against PostgreSQL (24 foundation tests passed). Stage 03 authentication and role routing are implemented and locally verified (37 backend tests, frontend checks and headless browser flows). Developer-confirmed Docker checks and all 11 manual authentication scenarios passed. Post-restart authentication remains unconfirmed; Stage 04A backend leave submission/review APIs are implemented and locally verified; Stage 04B frontend workflows and clean-checkout reproducibility remain outstanding, with clean-checkout verification scheduled for final project QA.
 
 ## Product vision and context
 
@@ -461,3 +461,40 @@ The final independent Codex pre-commit review found no Critical, High or Medium 
 The three Low findings are addressed: session-restoration requests now track their loading state independently of screen readiness so a failed request clears aria-busy while retaining error/retry behaviour; loading labels use plain progress punctuation; this documentation attributes the latest verification evidence and updates current status/tracking. T08/T09 implementation and authentication QA are complete, T22 documentation is updated, and T23 clean-checkout reproducibility remains scheduled for final project QA. No remote issues were updated.
 
 Final remediation validation by Codex: `npm run lint`, `npx tsc --noEmit`, `npm run build` and `git diff --check` passed. Targeted checks executed the restoration function with controlled rejected promises and verified pending/failed loading state, stale-request handling and retention of the reload retry control. Browser/screen-reader testing was not repeated for this presentation-only correction. Backend files were unchanged, so the backend suite was not rerun.
+
+
+## Stage 04A backend leave workflows
+
+Initial state: clean `feat/leave-management-workflows` at `d3ec1e1`, containing merged foundation `89ec234` and authentication `4370b34`. Employee submission/history/detail and current-team manager list/detail/atomic review are implemented. No schema, dependency, frontend or synthetic password changes were needed.
+
+See [Stage 04A API contracts](docs/stage-04a-api.md) for all routes, complete payload examples, filters/pagination, errors, decimal serialization, business rules, authorization, transaction strategy and Python/Django concepts. Serializers define strict input/output contracts, services own validation and transactions, and views enforce permissions and scoped reads. Derived statuses/totals remain model properties. All operations use the approved Django session/CSRF mechanisms.
+
+Local tracker: T11 validation/overlap prevention, T12 employee APIs and T14 manager review APIs are implemented and locally tested. T13/T15 frontend workflows remain Stage 04B; consolidated end-to-end QA and separately approved later enhancements remain Stage 04C/final QA. T22 documentation updated. T23 clean-checkout reproducibility remains outstanding and scheduled for final project QA. Remote issues were not updated. Earlier stage statements above describe historical progress.
+
+Independent Codex verification:
+
+- `python scripts/django-local.py check`: zero issues.
+- `python scripts/django-local.py makemigrations --check --dry-run`: no changes detected.
+- `python scripts/django-local.py migrate --check`: passed; no unapplied migrations, and no Stage 04A migration generated.
+- `python scripts/django-local.py test accounts leave_requests --noinput`: **64 tests passed in 30.119 seconds**, including the original 37 and 27 workflow tests. Both PostgreSQL concurrency tests passed: competing overlapping submissions yield one save/one conflict; competing reviews yield one save/one conflict.
+- Initial sandbox run failed because access to installed tzdata files was denied. The successful run used the same local interpreter/PostgreSQL database outside the sandbox; no dependency change or timezone substitution was made.
+- `docker compose version`: unavailable because the Docker CLI is not accessible in this execution environment. Stage 04A container execution remains unverified; earlier developer-confirmed Docker results are preserved separately.
+
+Commands used `backend/.venv/Scripts/python.exe`. Tests create and clean up only Django's test database; no existing application records/passwords or volumes were reset. Stage 04A has no browser/frontend verification claim. Production deployment, clean-checkout setup and full frontend-to-backend leave-workflow QA remain outstanding. No files staged, committed, pushed or merged.
+
+Final targeted concurrency rerun: `python scripts/django-local.py test leave_requests.test_workflows.ConcurrencyTests --noinput` passed both tests in 0.527 seconds against PostgreSQL. `git diff --check` passed; all eight changed/untracked files were reviewed for syntax, unintended artifacts and private environment values.
+
+
+### Stage 04A final remediation
+
+The independent pre-commit review found two Medium issues (internal-host pagination links and mixed-state serialization during concurrent review) and one Low test-quality issue (unproven lock contention). All three are corrected; see [the remediation details and API contract](docs/stage-04a-api.md#pre-commit-remediation-response-consistency-and-verification).
+
+Both listings now return relative same-origin pagination links. Response queries materialize parent metadata, date records and filter predicates in one PostgreSQL statement; existing model derivations and nested serialization reuse that collection. The concurrency tests verify real blocking with distinct backend PIDs and pg_blocking_pids before releasing the holder. No schema, dependency, security configuration or frontend changes were made.
+
+Developer-supplied pre-remediation Docker verification: backend image built; backend recreated and healthy; PostgreSQL healthy; frontend running; system check zero issues; migration drift absent; migration application check passed; **64/64 tests in 11.649 seconds** and **2/2 targeted concurrency tests in 0.329 seconds**. Earlier independent Codex review passed 64 tests in 26.601 seconds before PostgreSQL became unavailable for additional probes. These historical results are retained and are separate from the post-remediation checks below.
+
+Independent post-remediation validation using the local Django utility and PostgreSQL: system check zero issues, no migration drift, migration application check passed, and **74/74 backend tests passed in 32.914 seconds**. All existing 64 tests remain, with ten new pagination, serialization and role regression tests. Timezone-file sandbox restrictions require running PostgreSQL tests outside the sandbox. Docker CLI is still unavailable to Codex.
+
+Local tracker: T11/T12/T14 remediation implemented and locally verified; T22 API/documentation updated. Actual proxied pagination and post-remediation Docker verification remain outstanding for developer-side testing. T13/T15 frontend implementation remains Stage 04B; later approved enhancements and full workflow QA remain Stage 04C/final QA. T23 clean-checkout reproducibility remains outstanding. No post-remediation proxy or Docker pass is claimed. No files staged, committed, pushed or merged; remote issues unchanged.
+
+Targeted post-remediation command: `python scripts/django-local.py test leave_requests.test_responses.PaginationTests leave_requests.test_responses.SnapshotTests leave_requests.test_responses.InterleavingTests leave_requests.test_workflows.ConcurrencyTests --noinput` passed **11/11 tests in 4.164 seconds**. Final `git diff --check` and changed/untracked-file content review passed.

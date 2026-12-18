@@ -20,6 +20,7 @@ from django.urls import include, path
 from .views import health_check
 
 urlpatterns = [
+    path('api/', include('leave_requests.urls')),
     path('api/auth/', include('accounts.urls')),
     path('admin/', admin.site.urls),
 
