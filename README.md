@@ -1,6 +1,6 @@
 # Employee Leave Management System (ELMS)
 
-> **Status:** Stage 00 approved; Stage 01 development foundations implemented and locally verified on 16 December 2026 (Mauritius). Business functionality, custom user model, initial database migrations, authentication, seed data and end-to-end acceptance testing remain pending.
+> **Status:** Stage 00 approved; Stage 01 development foundations implemented and locally verified on 16 December 2026 (Mauritius). Stage 02 database foundation is implemented: custom users, initial migrations, synthetic seed data and leave models. Targeted pre-commit remediation is implemented and locally verified against PostgreSQL (24 foundation tests passed). Authentication API, leave workflows and end-to-end acceptance testing remain pending.
 
 ## Product vision and context
 
@@ -242,7 +242,7 @@ docker compose ps
 curl -i -H "Accept: application/json" http://localhost:3000/api/health/
 ```
 
-Use `curl.exe` instead of `curl` in Windows PowerShell 5.1. Expected health response: HTTP 200 and `{"status":"ok"}`. For frontend checks, enter `frontend/`, run `npm ci` if installing locally, then `npm run lint`, `npx tsc --noEmit` and `npm run build`. For local backend checks, enter `backend/`, run `uv sync --locked` and `uv run --env-file ../.env python manage.py check`.
+Use `curl.exe` instead of `curl` in Windows PowerShell 5.1. Expected health response: HTTP 200 and `{"status":"ok"}`. For frontend checks, enter `frontend/`, run `npm ci` if installing locally, then `npm run lint`, `npx tsc --noEmit` and `npm run build`. For local backend checks, install dependencies with `uv sync --locked` from `backend/`, then use the local Django utility documented below.
 
 ### Normal shutdown and persistence
 
@@ -264,7 +264,7 @@ This destructive command was documented, not executed during Stage 01.
 
 ### Current limitations
 
-Initial migrations are deliberately deferred until the custom user model is configured. There are no synthetic accounts, login or leave workflows yet. Full clean-checkout installation, migrations, seed data, authenticated API and end-to-end user testing will be verified before submission.
+Custom users, leave models, initial migrations and synthetic accounts are implemented, with earlier local PostgreSQL verification recorded below. The explicit-role forward migration is applied and all 24 foundation tests pass against local PostgreSQL. Login/API and leave workflows are not implemented. Stage 02 Docker verification, full clean-checkout installation and end-to-end user testing remain outstanding.
 
 ## Verification and QA
 
@@ -327,4 +327,57 @@ During implementation record actual time, tool and contribution (including Codex
 
 ## Handover and limitations
 
-Stage 00 completed and approved by the candidate on 16 December 2026: README, GitHub project board, issues and copyright notice reviewed; approximate planning effort reported as four hours. Repository and linked Kanban board created privately; planning files committed and 24 issues imported. Stage 01 foundation implementation and local infrastructure verification completed on 16 December 2026 (approximately three hours, candidate-reported). The candidate authorised documentation and merge-commit finalisation. T05 remains open for the initial migration reproducibility check after T06; Stage 02 may begin because its infrastructure prerequisites are satisfied. Sample accounts, authentication, leave workflow, clean-checkout and end-to-end QA remain pending. No official company policy, production readiness, legal compliance, cloud deployment or full HR functionality is claimed. Review repository history for secrets, personal data, and recruitment correspondence before making public; submit via the prescribed channel only after candidate confirmation. See [NOTICE.md](NOTICE.md) for evaluation-only permissions.
+Stage 00 completed and approved by the candidate on 16 December 2026: README, GitHub project board, issues and copyright notice reviewed; approximate planning effort reported as four hours. Repository and linked Kanban board created privately; planning files committed and 24 issues imported. Stage 01 foundation implementation and local infrastructure verification completed on 16 December 2026 (approximately three hours, candidate-reported). The candidate authorised documentation and merge-commit finalisation. Stage 02 now implements T06, T07 and the T10 database foundation; see the current local tracker and verification evidence below. T05 container/clean-checkout migration reproducibility, authentication, leave workflow and end-to-end QA remain pending. No official company policy, production readiness, legal compliance, cloud deployment or full HR functionality is claimed. Review repository history for secrets, personal data, and recruitment correspondence before making public; submit via the prescribed channel only after candidate confirmation. See [NOTICE.md](NOTICE.md) for evaluation-only permissions.
+
+## Stage 02 database foundation update (18 December 2026)
+
+Local tracker: T06 (custom user), T07 (synthetic seed), T10 (leave models) implemented with earlier PostgreSQL verification. Targeted role remediation is complete: accounts.0002_explicit_user_roles applied and all 24 foundation tests passed against PostgreSQL. T05 initial migrations were previously applied; container/clean-checkout reproducibility remains open. T22 documentation updated for remediation. Fresh-clone/container reproducibility remains pending. Remote issues were not updated. Original planning evidence above is preserved.
+
+Decision D21: use AbstractUser with EMPLOYEE/MANAGER roles and protected manager references. Ordinary account creation must explicitly specify EMPLOYEE or MANAGER; there is no model-field default. A custom Django UserManager defaults only create_superuser/acreate_superuser to MANAGER, keeping createsuperuser usable. Explicit superuser roles still undergo the same assignment validation. Application roles do not set is_staff or is_superuser; Django retains its independent permission semantics. Seed accounts already specify their roles. The forward migration 0002_explicit_user_roles changes the manager and removes the field default without rewriting initial migrations or changing existing records. User save performs full model validation. Cross-row role checks cannot be expressed as ordinary database CHECK constraints; bulk updates bypass model validation and must not be used for assignment changes.
+
+Decision D22: request/date aggregates are computed, not stored. Cancellation overrides displayed status. Empty or partly decided requests report Pending. A shared 500-character comment stores rejection reasons or optional approval comments. Protected foreign keys retain referenced accounts and requests. No application models are registered in admin and no deletion endpoints are exposed.
+
+Decision D23: leave model clean/full_clean validates ownership, reviewer role and required explanations; callers must call full_clean before saving. Database constraints enforce date uniqueness, category/duration validity and decision metadata shape. Atomic creation with at least one date, consecutive dates, overlap, retrospective rules, manager team authorization, immutable final decisions and cancellation transitions remain business-service work. No triggers or premature workflow APIs were added.
+
+### Reproduce locally
+
+Install the locked backend dependencies first (`cd backend` then `uv sync --locked`). The invoking interpreter must have the project's Python version, Django and psycopg dependencies installed. From repository root on Windows:
+
+```powershell
+backend/.venv/Scripts/python.exe scripts/django-local.py migrate
+backend/.venv/Scripts/python.exe scripts/django-local.py check
+backend/.venv/Scripts/python.exe scripts/django-local.py makemigrations --check --dry-run
+backend/.venv/Scripts/python.exe scripts/django-local.py test accounts leave_requests --noinput
+backend/.venv/Scripts/python.exe scripts/django-local.py seed_assessment --password 'ELMS-Synthetic-2026!'
+```
+
+On Linux/macOS use `backend/.venv/bin/python scripts/django-local.py check` (and the same Django arguments above). With the backend virtual environment activated on any platform, use `python scripts/django-local.py check`. From any other working directory, pass the absolute path to the helper and use the activated interpreter, for example `python /path/to/repository/scripts/django-local.py check`.
+
+The helper uses `sys.executable`, resolves the repository and backend relative to `__file__`, runs Django from the backend directory and propagates its exit code. It requires an existing PostgreSQL server reachable at `127.0.0.1`, the configured database/user/password, and `DJANGO_SECRET_KEY`. Tests additionally require permission to create a test database. It deliberately forces the loopback host for the local workflow; `POSTGRES_PORT` defaults to `5433`. It does not start PostgreSQL. Use Compose commands directly inside containers.
+
+The optional root `.env` supports UTF-8 (including BOM), blank lines, full-line `#` comments, and one `KEY=value` assignment per line. Keys use letters/digits/underscores and cannot start with a digit. Surrounding whitespace is trimmed; matching single/double quotes are removed and preserve whitespace inside. Values are literal: embedded `=` and `#` are retained, with no inline comments, escape processing, variable interpolation, `export` prefix or multiline values. Malformed keys/assignments and unmatched opening quotes fail with a line number without printing values. Existing process environment values take precedence; the first duplicate file key wins. No dotenv dependency was added. Docker Compose has no source mount: rebuild the backend image before using `docker compose run --rm backend python manage.py seed_assessment --password 'ELMS-Synthetic-2026!'` with newly added code. Docker was unavailable in the execution session; container execution was not verified.
+
+Synthetic assessment accounts: manager01 manages employee01 and employee02; manager02 manages employee03 and employee04. Initial password for all six: `ELMS-Synthetic-2026!`. These are synthetic demonstration credentials only. Repeat seeding leaves passwords and existing accounts unchanged; unexpected account details abort the transaction.
+
+Historical initial Stage 02 verification (before remediation): migration history initially showed every built-in migration unapplied. Generated and reviewed both initial migrations, applied all migrations successfully to the configured PostgreSQL development database, and showmigrations showed every migration checked. Django check: zero issues. makemigrations --check --dry-run: no changes. Seven PostgreSQL model tests passed, covering authentication/custom model, assignments, protected references, unique dates, metadata, totals/status and seed repeatability. An initial seed test exposed blank-password validation; fixed by using an unusable placeholder before set_password, then reran successfully. Seed execution created six accounts; second execution left six unchanged. No data/volumes were removed. Codex implemented and executed these checks; effort not recorded. API/frontend and end-to-end QA remain pending.
+
+
+### Stage 02 targeted pre-commit remediation (18 December 2026)
+
+The portable utility and explicit-role changes above address the assessed findings. Foundation coverage now includes self-management, manager assignment shape, invalid/missing roles, role changes with assigned employees, superuser command/manager creation and independent permission flags. Leave tests cover empty aggregates, pending/final mixtures, morning half days, protected reviewers, database choice constraints, required explanation/rejection text and 500/501-character boundaries. Seed tests check exact teams, preservation of existing password hashes and rollback after a late conflicting account. No API/service workflow rules were added.
+
+Current execution evidence: PostgreSQL initially refused connections; after the candidate started Docker, the local database became reachable. The following checks then completed successfully:
+
+| Command / check | Actual result |
+|---|---|
+| `python scripts/django-local.py check` | Zero system-check issues; also passed when invoked from `scripts/` |
+| `python scripts/django-local.py makemigrations accounts --name explicit_user_roles` | Created forward migration `0002_explicit_user_roles`; initial migration files unchanged |
+| `python scripts/django-local.py migrate` | `accounts.0002_explicit_user_roles... OK`; existing records retained |
+| `python scripts/django-local.py makemigrations --check --dry-run` | No changes detected; successful database-history check after startup |
+| `python scripts/django-local.py showmigrations accounts leave_requests` | Both accounts migrations and leave_requests initial migration marked applied |
+| `python scripts/django-local.py test accounts leave_requests --noinput` | 24 tests passed in 12.276 seconds against PostgreSQL; test database cleaned up |
+| `python scripts/django-local.py seed_assessment --password 'ELMS-Synthetic-2026!'` (twice) | Each run: 0 created, 6 unchanged; exact mappings, password preservation and conflict rollback also covered by tests |
+| Utility parser smoke checks | BOM, comments, quoted literals, environment precedence, duplicate keys and malformed input checks passed |
+| Git/content review | Diff whitespace checks passed; tracked and untracked Stage 02 files reviewed for unintended changes, private secrets and generated artifacts |
+
+Commands used the installed `backend/.venv/Scripts/python.exe` interpreter on Windows. Git checks used a command-scoped `safe.directory` override for the sandbox ownership mismatch; global Git configuration was unchanged. Windows invocation was exercised from multiple directories. Linux/macOS portability is implemented using standard-library paths and the invoking interpreter but has not been executed on those systems. Stage 02 container-image verification and clean-checkout verification remain outstanding; starting the existing database container is not full Docker verification. No files were staged, committed or pushed.

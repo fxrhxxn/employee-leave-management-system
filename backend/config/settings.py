@@ -150,3 +150,6 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
 }
+
+INSTALLED_APPS += ['accounts', 'leave_requests']
+AUTH_USER_MODEL = 'accounts.User'
