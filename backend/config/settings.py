@@ -140,9 +140,10 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 REST_FRAMEWORK = {
+    'EXCEPTION_HANDLER': 'accounts.api_errors.exception_handler',
     # Use Django's built in session authentication.
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.SessionAuthentication",
+        "accounts.authentication.SessionAuthenticationWith401",
     ],
 
     # require authentication for API endpoints by default.
@@ -153,3 +154,16 @@ REST_FRAMEWORK = {
 
 INSTALLED_APPS += ['accounts', 'leave_requests']
 AUTH_USER_MODEL = 'accounts.User'
+
+# Exact browser origins are needed when Next.js proxies to an internal host.
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip() for origin in os.environ.get(
+        'DJANGO_CSRF_TRUSTED_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000'
+    ).split(',') if origin.strip()
+]
+CSRF_FAILURE_VIEW = 'accounts.api_errors.csrf_failure'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = os.environ.get('DJANGO_SECURE_COOKIES', '0') == '1'
+CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
