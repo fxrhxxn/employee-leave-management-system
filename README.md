@@ -1,6 +1,6 @@
 # Employee Leave Management System (ELMS)
 
-> **Status:** Stage 00 approved; Stage 01 development foundations implemented and locally verified on 16 December 2026 (Mauritius). Business functionality, custom user model, initial database migrations, authentication, seed data and end-to-end acceptance testing remain pending.
+> **Status:** Stage 00 approved; Stage 01 development foundations implemented and locally verified on 16 December 2026 (Mauritius). Stage 02 database foundation is implemented: custom users, initial migrations, synthetic seed data and leave models. Targeted pre-commit remediation is implemented and locally verified against PostgreSQL (24 foundation tests passed). Stage 03 authentication and role routing are implemented and locally verified (37 backend tests, frontend checks and headless browser flows). Developer-confirmed Docker checks and all 11 manual authentication scenarios passed. Post-restart authentication remains unconfirmed; leave workflows and clean-checkout reproducibility remain outstanding, with clean-checkout verification scheduled for final project QA.
 
 ## Product vision and context
 
@@ -74,7 +74,7 @@ Request state: Pending → Approved (all approved), Rejected (all rejected), Par
 - **Frontend:** Next.js, React, TypeScript, App Router, Tailwind CSS and shadcn/ui. Independent ELMS identity inspired by energy-industry colours, not an official company product; no Grubbs logo.
 - **Backend:** Python, Django, Django REST Framework (DRF), Django ORM; business rules and permissions enforced server-side.
 - **Persistence:** PostgreSQL with migrations, repeatable synthetic seed and named volume.
-- **Authentication:** Django session-based authentication with CSRF protection including unauthenticated login; same-origin `/api/` forwarding from Next.js to Django (health endpoint verified). Validate cookie/origin forwarding and CSRF enforcement during authentication implementation; no custom password hashing. Production HTTPS and cookie settings will be documented separately from local assessment setup.
+- **Authentication:** Django session-based authentication with CSRF protection including unauthenticated login; same-origin `/api/` forwarding from Next.js to Django (health and authentication locally verified). Cookie/origin forwarding and CSRF enforcement are covered by the Stage 03 checks below; no custom password hashing. Production HTTPS and cookie settings will be documented separately from local assessment setup.
 - **Tooling:** uv, npm, Git/GitHub, Docker Compose, GitHub Projects and Issues. Resolved versions are recorded below; application dependency lockfiles are committed.
 
 ```text
@@ -242,7 +242,7 @@ docker compose ps
 curl -i -H "Accept: application/json" http://localhost:3000/api/health/
 ```
 
-Use `curl.exe` instead of `curl` in Windows PowerShell 5.1. Expected health response: HTTP 200 and `{"status":"ok"}`. For frontend checks, enter `frontend/`, run `npm ci` if installing locally, then `npm run lint`, `npx tsc --noEmit` and `npm run build`. For local backend checks, enter `backend/`, run `uv sync --locked` and `uv run --env-file ../.env python manage.py check`.
+Use `curl.exe` instead of `curl` in Windows PowerShell 5.1. Expected health response: HTTP 200 and `{"status":"ok"}`. For frontend checks, enter `frontend/`, run `npm ci` if installing locally, then `npm run lint`, `npx tsc --noEmit` and `npm run build`. For local backend checks, install dependencies with `uv sync --locked` from `backend/`, then use the local Django utility documented below.
 
 ### Normal shutdown and persistence
 
@@ -264,7 +264,7 @@ This destructive command was documented, not executed during Stage 01.
 
 ### Current limitations
 
-Initial migrations are deliberately deferred until the custom user model is configured. There are no synthetic accounts, login or leave workflows yet. Full clean-checkout installation, migrations, seed data, authenticated API and end-to-end user testing will be verified before submission.
+Custom users, leave models, initial migrations and synthetic accounts are implemented, with earlier local PostgreSQL verification recorded below. The explicit-role forward migration is applied and all 24 foundation tests pass against local PostgreSQL. Session authentication, login/logout and role landing pages are implemented; leave workflows are not implemented. Developer-confirmed Docker validation now includes all 21 migrations and all 37 backend tests. Clean-checkout reproducibility is outstanding and scheduled for final project QA; full leave-workflow testing remains outstanding.
 
 ## Verification and QA
 
@@ -327,4 +327,137 @@ During implementation record actual time, tool and contribution (including Codex
 
 ## Handover and limitations
 
-Stage 00 completed and approved by the candidate on 16 December 2026: README, GitHub project board, issues and copyright notice reviewed; approximate planning effort reported as four hours. Repository and linked Kanban board created privately; planning files committed and 24 issues imported. Stage 01 foundation implementation and local infrastructure verification completed on 16 December 2026 (approximately three hours, candidate-reported). The candidate authorised documentation and merge-commit finalisation. T05 remains open for the initial migration reproducibility check after T06; Stage 02 may begin because its infrastructure prerequisites are satisfied. Sample accounts, authentication, leave workflow, clean-checkout and end-to-end QA remain pending. No official company policy, production readiness, legal compliance, cloud deployment or full HR functionality is claimed. Review repository history for secrets, personal data, and recruitment correspondence before making public; submit via the prescribed channel only after candidate confirmation. See [NOTICE.md](NOTICE.md) for evaluation-only permissions.
+Stage 00 completed and approved by the candidate on 16 December 2026: README, GitHub project board, issues and copyright notice reviewed; approximate planning effort reported as four hours. Repository and linked Kanban board created privately; planning files committed and 24 issues imported. Stage 01 foundation implementation and local infrastructure verification completed on 16 December 2026 (approximately three hours, candidate-reported). The candidate authorised documentation and merge-commit finalisation. Stage 02 now implements T06, T07 and the T10 database foundation; see the current local tracker and verification evidence below. T05 Docker migration checks are developer-confirmed; clean-checkout reproducibility, leave workflows and consolidated end-to-end QA remain pending. Stage 03 authentication verification is recorded below. No official company policy, production readiness, legal compliance, cloud deployment or full HR functionality is claimed. Review repository history for secrets, personal data, and recruitment correspondence before making public; submit via the prescribed channel only after candidate confirmation. See [NOTICE.md](NOTICE.md) for evaluation-only permissions.
+
+## Stage 02 database foundation update (18 December 2026)
+
+Local tracker: T06 (custom user), T07 (synthetic seed), T10 (leave models) implemented with earlier PostgreSQL verification. Targeted role remediation is complete: accounts.0002_explicit_user_roles applied and all 24 foundation tests passed against PostgreSQL. T05 initial migrations were previously applied; container/clean-checkout reproducibility remains open. T22 documentation updated for remediation. Fresh-clone/container reproducibility remains pending. Remote issues were not updated. Original planning evidence above is preserved.
+
+Decision D21: use AbstractUser with EMPLOYEE/MANAGER roles and protected manager references. Ordinary account creation must explicitly specify EMPLOYEE or MANAGER; there is no model-field default. A custom Django UserManager defaults only create_superuser/acreate_superuser to MANAGER, keeping createsuperuser usable. Explicit superuser roles still undergo the same assignment validation. Application roles do not set is_staff or is_superuser; Django retains its independent permission semantics. Seed accounts already specify their roles. The forward migration 0002_explicit_user_roles changes the manager and removes the field default without rewriting initial migrations or changing existing records. User save performs full model validation. Cross-row role checks cannot be expressed as ordinary database CHECK constraints; bulk updates bypass model validation and must not be used for assignment changes.
+
+Decision D22: request/date aggregates are computed, not stored. Cancellation overrides displayed status. Empty or partly decided requests report Pending. A shared 500-character comment stores rejection reasons or optional approval comments. Protected foreign keys retain referenced accounts and requests. No application models are registered in admin and no deletion endpoints are exposed.
+
+Decision D23: leave model clean/full_clean validates ownership, reviewer role and required explanations; callers must call full_clean before saving. Database constraints enforce date uniqueness, category/duration validity and decision metadata shape. Atomic creation with at least one date, consecutive dates, overlap, retrospective rules, manager team authorization, immutable final decisions and cancellation transitions remain business-service work. No triggers or premature workflow APIs were added.
+
+### Reproduce locally
+
+Install the locked backend dependencies first (`cd backend` then `uv sync --locked`). The invoking interpreter must have the project's Python version, Django and psycopg dependencies installed. From repository root on Windows:
+
+```powershell
+backend/.venv/Scripts/python.exe scripts/django-local.py migrate
+backend/.venv/Scripts/python.exe scripts/django-local.py check
+backend/.venv/Scripts/python.exe scripts/django-local.py makemigrations --check --dry-run
+backend/.venv/Scripts/python.exe scripts/django-local.py test accounts leave_requests --noinput
+backend/.venv/Scripts/python.exe scripts/django-local.py seed_assessment --password 'ELMS-Synthetic-2026!'
+```
+
+On Linux/macOS use `backend/.venv/bin/python scripts/django-local.py check` (and the same Django arguments above). With the backend virtual environment activated on any platform, use `python scripts/django-local.py check`. From any other working directory, pass the absolute path to the helper and use the activated interpreter, for example `python /path/to/repository/scripts/django-local.py check`.
+
+The helper uses `sys.executable`, resolves the repository and backend relative to `__file__`, runs Django from the backend directory and propagates its exit code. It requires an existing PostgreSQL server reachable at `127.0.0.1`, the configured database/user/password, and `DJANGO_SECRET_KEY`. Tests additionally require permission to create a test database. It deliberately forces the loopback host for the local workflow; `POSTGRES_PORT` defaults to `5433`. It does not start PostgreSQL. Use Compose commands directly inside containers.
+
+The optional root `.env` supports UTF-8 (including BOM), blank lines, full-line `#` comments, and one `KEY=value` assignment per line. Keys use letters/digits/underscores and cannot start with a digit. Surrounding whitespace is trimmed; matching single/double quotes are removed and preserve whitespace inside. Values are literal: embedded `=` and `#` are retained, with no inline comments, escape processing, variable interpolation, `export` prefix or multiline values. Malformed keys/assignments and unmatched opening quotes fail with a line number without printing values. Existing process environment values take precedence; the first duplicate file key wins. No dotenv dependency was added. Docker Compose has no source mount: rebuild the backend image before using `docker compose run --rm backend python manage.py seed_assessment --password 'ELMS-Synthetic-2026!'` with newly added code. Docker was unavailable in the execution session; container execution was not verified.
+
+Synthetic assessment accounts: manager01 manages employee01 and employee02; manager02 manages employee03 and employee04. Initial password for all six: `ELMS-Synthetic-2026!`. These are synthetic demonstration credentials only. Repeat seeding leaves passwords and existing accounts unchanged; unexpected account details abort the transaction.
+
+Historical initial Stage 02 verification (before remediation): migration history initially showed every built-in migration unapplied. Generated and reviewed both initial migrations, applied all migrations successfully to the configured PostgreSQL development database, and showmigrations showed every migration checked. Django check: zero issues. makemigrations --check --dry-run: no changes. Seven PostgreSQL model tests passed, covering authentication/custom model, assignments, protected references, unique dates, metadata, totals/status and seed repeatability. An initial seed test exposed blank-password validation; fixed by using an unusable placeholder before set_password, then reran successfully. Seed execution created six accounts; second execution left six unchanged. No data/volumes were removed. Codex implemented and executed these checks; effort not recorded. API/frontend and end-to-end QA remain pending.
+
+
+### Stage 02 targeted pre-commit remediation (18 December 2026)
+
+The portable utility and explicit-role changes above address the assessed findings. Foundation coverage now includes self-management, manager assignment shape, invalid/missing roles, role changes with assigned employees, superuser command/manager creation and independent permission flags. Leave tests cover empty aggregates, pending/final mixtures, morning half days, protected reviewers, database choice constraints, required explanation/rejection text and 500/501-character boundaries. Seed tests check exact teams, preservation of existing password hashes and rollback after a late conflicting account. No API/service workflow rules were added.
+
+Current execution evidence: PostgreSQL initially refused connections; after the candidate started Docker, the local database became reachable. The following checks then completed successfully:
+
+| Command / check | Actual result |
+|---|---|
+| `python scripts/django-local.py check` | Zero system-check issues; also passed when invoked from `scripts/` |
+| `python scripts/django-local.py makemigrations accounts --name explicit_user_roles` | Created forward migration `0002_explicit_user_roles`; initial migration files unchanged |
+| `python scripts/django-local.py migrate` | `accounts.0002_explicit_user_roles... OK`; existing records retained |
+| `python scripts/django-local.py makemigrations --check --dry-run` | No changes detected; successful database-history check after startup |
+| `python scripts/django-local.py showmigrations accounts leave_requests` | Both accounts migrations and leave_requests initial migration marked applied |
+| `python scripts/django-local.py test accounts leave_requests --noinput` | 24 tests passed in 12.276 seconds against PostgreSQL; test database cleaned up |
+| `python scripts/django-local.py seed_assessment --password 'ELMS-Synthetic-2026!'` (twice) | Each run: 0 created, 6 unchanged; exact mappings, password preservation and conflict rollback also covered by tests |
+| Utility parser smoke checks | BOM, comments, quoted literals, environment precedence, duplicate keys and malformed input checks passed |
+| Git/content review | Diff whitespace checks passed; tracked and untracked Stage 02 files reviewed for unintended changes, private secrets and generated artifacts |
+
+Commands used the installed `backend/.venv/Scripts/python.exe` interpreter on Windows. Git checks used a command-scoped `safe.directory` override for the sandbox ownership mismatch; global Git configuration was unchanged. Windows invocation was exercised from multiple directories. Linux/macOS portability is implemented using standard-library paths and the invoking interpreter but has not been executed on those systems. Stage 02 container-image verification and clean-checkout verification remain outstanding; starting the existing database container is not full Docker verification. No files were staged, committed or pushed.
+
+
+## Stage 03 authentication and authorization (18 December 2026)
+
+Initial repository state: clean working tree on `feat/data-models-authentication`; Stage 02 approved foundation committed as `89ec234`. Stage 03 adds no database migrations, dependencies, registration, password changes, JWTs or leave workflows. Existing models, seed data and all 24 foundation tests are preserved.
+
+Local tracker: T08 authentication API and T09 login/role routing implemented and locally verified. Reusable role permissions are ready for T12/T14; team membership and object-level access remain work for those endpoints. T22 documentation updated. T05 Docker configuration/build/startup and migration checks are developer-confirmed. T21 authentication manual QA passed all 11 scenarios; post-restart authentication remains unconfirmed and consolidated leave-workflow QA remains outstanding. T23 clean-checkout reproducibility is outstanding and scheduled for final project QA. Remote GitHub issues/board were not modified; the original task table and discovery evidence remain historical planning records.
+
+### API contract and flow
+
+All endpoints use trailing slashes and JSON. Login takes `{"username":"employee01","password":"<assigned password>"}`. User output is limited to `id`, `username` and `role`; no password/hash, permissions or internal session identifiers are returned in JSON.
+
+| Endpoint | Success | Authentication / CSRF |
+|---|---|---|
+| `GET /api/auth/csrf/` | 200 `{"csrfToken":"<masked token>"}`; sets CSRF cookie | Public |
+| `POST /api/auth/login/` | 200 `{"user":{"id":1,"username":"?","role":"EMPLOYEE"},"csrfToken":"<rotated token>"}`; sets session cookie | Valid CSRF cookie and `X-CSRFToken` required even when anonymous |
+| `GET /api/auth/me/` | 200 `{"user":{...}}` | Authenticated session required |
+| `POST /api/auth/logout/` | 200 `{"detail":"Logged out."}`; flushes session and expires cookie | Authenticated session and valid CSRF required |
+
+Errors use `{"error":{"code":"?","detail":...}}`. `detail` is a message or DRF validation details. Invalid/missing input or malformed JSON returns 400; bad credentials, inactive accounts and missing/expired sessions return 401; CSRF failures or cross-role permission failures return 403; unsupported methods return 405 and unsupported input media types return 415. A request with both missing CSRF and missing authentication may fail CSRF first (403). Bad credentials and inactive accounts share the same generic error. The session authentication subclass supplies a `WWW-Authenticate: Session` challenge so DRF distinguishes 401 from authenticated 403 responses.
+
+Browser flow: fetch `/me/` with caching disabled; redirect anonymous users to `/login/` and authenticated users to `/employee/` or `/manager/` according to the server role. Before each POST, obtain a fresh masked CSRF token and send it in `X-CSRFToken`. Django login rotates the secret; the login response returns the rotated token, and the client obtains a fresh token before its next mutation. Logout flushes the server session and navigates to login. Passwords exist only in the form/request and are cleared after submission; no credentials or tokens are stored in localStorage.
+
+### Decisions and security boundaries
+
+- **D24:** Use Django `authenticate`, `login` and `logout` through DRF JSON views. Explicit `csrf_protect` on dispatch protects anonymous login as well as authenticated unsafe requests; middleware remains enabled. This follows the distinction in [DRF session authentication guidance](https://www.django-rest-framework.org/api-guide/authentication/#sessionauthentication) and [Django's CSRF guidance](https://docs.djangoproject.com/en/5.2/howto/csrf/).
+- **D25:** Keep the existing Next.js external rewrite. Browser requests remain same-origin, with session/CSRF cookies forwarded to Django and Set-Cookie returned to the browser. Exact trusted browser origins accommodate the internal proxy Host (`127.0.0.1:8000` locally, `backend:8000` in Compose). No CORS wildcard, cross-site cookie mode or forwarded-host trust is enabled.
+- **D26:** DRF `IsAuthenticated`, `IsEmployee` and `IsManager` are reusable authorization checks. Employee/Manager permissions inspect the database user role and never elevate staff/superusers. Permission tests use test-only routes; no placeholder business endpoints are exposed. Frontend redirects are navigation controls, not the security boundary for future leave APIs.
+- **D27:** Auth responses use `Cache-Control: no-store` (including errors), and the browser API client uses `cache: no-store`. Next.js prerenders only the public page shell; user identity is loaded in the browser. Full-page navigation on login/logout clears component state, while visibility and back/forward restoration recheck the session. Role interfaces show no simulated leave data.
+- **D28:** Use system fonts instead of the starter's build-time Google Fonts downloads. The first production build failed on external font connectivity; the system-font build passes without that network dependency.
+
+Session cookies remain HttpOnly, host-only, path `/`, SameSite=Lax. CSRF cookies are host-only and SameSite=Lax; the browser receives a masked token from the endpoint. Development HTTP uses non-Secure cookies. For production, deploy HTTPS, set `DJANGO_SECURE_COOKIES=1`, `DJANGO_DEBUG=0`, exact public `DJANGO_ALLOWED_HOSTS` and HTTPS `DJANGO_CSRF_TRUSTED_ORIGINS`, and configure HTTPS redirection/HSTS and proxy scheme handling for the actual trusted deployment topology. Do not blindly trust client-supplied forwarded headers. Production deployment and login rate limiting are not implemented or verified in this stage.
+
+### Local and Docker configuration
+
+`.env.example` documents `DJANGO_CSRF_TRUSTED_ORIGINS` (default `http://localhost:3000,http://127.0.0.1:3000`) and `DJANGO_SECURE_COOKIES` (default `0`). Use one browser hostname consistently; localhost and 127.0.0.1 have separate host-only cookies. Custom frontend ports require the exact origin in the backend environment. The CSRF cookie must accompany the token; a token alone is insufficient.
+
+For local development, run `python scripts/django-local.py runserver 127.0.0.1:8000` with the backend environment activated, and `npm run dev` from `frontend/`. Start the existing PostgreSQL service first. Next.js defaults to `API_INTERNAL_URL=http://127.0.0.1:8000`. Sign in with the existing synthetic accounts documented under Stage 02. No reseeding or password resets are needed.
+
+Compose passes the CSRF/secure-cookie settings to Django and retains `API_INTERNAL_URL=http://backend:8000` for Next.js and `POSTGRES_HOST=db` for Django. `backend` is allowed as an internal Host, not as a browser trusted origin. Rebuild images with `docker compose up -d --build --wait`, apply migrations with `docker compose exec backend python manage.py migrate`, and run `docker compose exec backend python manage.py test accounts leave_requests --noinput`. These are reproduction instructions, not Stage 03 Docker test results. Next.js rewrites are build-time configuration for a production build; set the intended API_INTERNAL_URL when building as well as when running.
+
+### Actual validation
+
+| Check | Result |
+|---|---|
+| `python scripts/django-local.py test accounts leave_requests --noinput` | 37 tests passed in 22.395 seconds: 24 foundation + 13 authentication tests; PostgreSQL test database cleaned up |
+| CSRF test enforcement | All auth tests use `APIClient(enforce_csrf_checks=True)`; anonymous login, missing/invalid/stale tokens, rotation, origins and logout verified |
+| Permission tests | Anonymous 401, both roles allowed/denied appropriately, supplied role ignored, superuser flag does not bypass role, inactive session rejected |
+| `python scripts/django-local.py check` | Zero issues |
+| `python scripts/django-local.py makemigrations --check --dry-run` | No changes detected |
+| `python scripts/django-local.py migrate --check` | No unapplied migrations; no Stage 03 migration required |
+| `npm run lint` / `npx tsc --noEmit` | Passed |
+| `npm run build` | Passed after removing external font downloads; login/role routes generated successfully |
+| Live HTTP through Next.js | Both employee01 and manager01: anonymous 401, CSRF cookie/header, hostile Origin rejection, HttpOnly session cookie forwarding, login, repeated `/me/`, stale-token rejection, rotated-token logout and subsequent 401 passed |
+| Headless Chrome through Next.js | Both synthetic roles: real login form, refresh persistence, cross-role redirects, logout and post-logout 401 passed; anonymous redirect and invalid-credential feedback passed; 390px mobile layout had no horizontal overflow |
+| Visual review | Mobile login screenshot inspected; labels, password field, loading/disabled buttons and error announcements implemented |
+| Docker attempt | `docker compose version` unavailable: Docker CLI not installed/on PATH in this execution environment; no Stage 03 Compose build or container-flow pass claimed |
+| Git review | Tracked and untracked Stage 03 changes reviewed; whitespace and private-environment value checks performed; no staging, commits or pushes |
+
+Live integration used isolated ports 3001 (Next.js) and 8001 (Django), with `API_INTERNAL_URL=http://127.0.0.1:8001` and exact trusted origins for port 3001; existing services on 3000/8000 were left untouched. Chrome initially failed to start under the sandbox; browser checks then passed outside it using an isolated temporary profile. Browser automation was executed through Chrome DevTools with Node's built-in WebSocket support; no project dependencies were added. Local test processes were stopped after verification. Docker service addressing was inspected in configuration; only local proxy forwarding was executed.
+
+Remaining verification (updated following developer confirmation below): post-restart authentication, clean-checkout setup scheduled for final project QA, full manual keyboard/screen-reader accessibility, production HTTPS cookies/proxy settings, and consolidated leave-workflow QA after Stage 04. Codex implemented and executed the checks above; effort was not recorded.
+
+
+### Final Stage 03 review and remediation
+
+The earlier execution records above are retained as historical evidence. The following additional results were supplied and confirmed by the developer, not independently executed by Codex inside Docker:
+
+- Docker Compose configuration validation passed; backend and frontend images built and all three containers started successfully.
+- Django system check inside Docker reported zero issues; all 21 migrations were applied; migration drift check detected no changes.
+- All 37 backend tests passed inside Docker in 8.678 seconds.
+- Frontend-proxied health endpoint returned HTTP 200; unauthenticated account endpoint returned HTTP 401; authentication responses had appropriate no-cache headers.
+- All 11 manual browser scenarios passed: anonymous access, invalid credentials, Employee login, Employee refresh persistence, Employee restriction from Manager workspace, Employee logout, Manager login, Manager restriction from Employee workspace, Manager refresh persistence, Manager logout and mobile responsiveness.
+- Docker Compose restart completed successfully. **Post-restart authentication remains unconfirmed.**
+
+The final independent Codex pre-commit review found no Critical, High or Medium defects. Its independent checks passed: 37 backend tests in 24.562 seconds, zero Django system-check issues, all 21 migrations applied, no migration drift, frontend lint/type checking/production build and Git diff checks. Docker CLI was unavailable to Codex; this limitation does not negate the developer's Docker evidence.
+
+The three Low findings are addressed: session-restoration requests now track their loading state independently of screen readiness so a failed request clears aria-busy while retaining error/retry behaviour; loading labels use plain progress punctuation; this documentation attributes the latest verification evidence and updates current status/tracking. T08/T09 implementation and authentication QA are complete, T22 documentation is updated, and T23 clean-checkout reproducibility remains scheduled for final project QA. No remote issues were updated.
+
+Final remediation validation by Codex: `npm run lint`, `npx tsc --noEmit`, `npm run build` and `git diff --check` passed. Targeted checks executed the restoration function with controlled rejected promises and verified pending/failed loading state, stale-request handling and retention of the reload retry control. Browser/screen-reader testing was not repeated for this presentation-only correction. Backend files were unchanged, so the backend suite was not rerun.
