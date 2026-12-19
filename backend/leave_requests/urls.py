@@ -1,7 +1,12 @@
+from .calendar import EmployeeBatch, EmployeeCalendar, ManagerCalendar, ManagerEmployees
 from django.urls import path
 from .views import EmployeeList, EmployeeDetail, ManagerList, ManagerDetail, ManagerReview
 
 urlpatterns = [
+    path('manager/employees/', ManagerEmployees.as_view()),
+    path('employee/leave-requests/batch/', EmployeeBatch.as_view()),
+    path('employee/leave-requests/calendar/', EmployeeCalendar.as_view()),
+    path('manager/leave-requests/calendar/', ManagerCalendar.as_view()),
     path('employee/leave-requests/', EmployeeList.as_view()),
     path('employee/leave-requests/<int:pk>/', EmployeeDetail.as_view()),
     path('manager/leave-requests/', ManagerList.as_view()),

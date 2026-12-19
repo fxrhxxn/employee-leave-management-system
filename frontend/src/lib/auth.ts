@@ -25,7 +25,10 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     };
     throw new ApiError(response.status, messages[response.status] || "The service is unavailable. Please try again.");
   }
-  return response.json();
+  const data = await response.json().catch(()=>null);
+  const validUser = data?.user && Number.isSafeInteger(data.user.id) && data.user.id > 0 && typeof data.user.username === 'string' && ['EMPLOYEE','MANAGER'].includes(data.user.role);
+  if (!data || ((path === 'me' || path === 'login') && !validUser) || ((path === 'csrf' || path === 'login') && (typeof data.csrfToken !== 'string' || !data.csrfToken)) || (path === 'logout' && typeof data.detail !== 'string')) throw new ApiError(502, 'Unexpected service response. Please try again.');
+  return data;
 }
 
 // Tokens stay in the request scope. Fetch before each mutation so login rotation

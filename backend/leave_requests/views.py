@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.db.models import Exists, OuterRef, Q
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
@@ -48,6 +49,16 @@ class ManagerList(EmployeeList):
 
     def get_queryset(self):
         queryset = response_requests().filter(employee__manager=self.request.user).order_by('-submitted_at', '-pk')
+        category = self.request.query_params.get('category')
+        employee = self.request.query_params.get('employee')
+        if category is not None:
+            if category not in ('LOCAL', 'SICK', 'ABSENCE', 'OTHER'):
+                raise ValidationError({'category': 'Invalid category.'})
+            queryset = queryset.filter(category=category)
+        if employee is not None:
+            if not employee.isdecimal() or len(employee) > 18 or not get_user_model().objects.filter(pk=int(employee), manager=self.request.user, role='EMPLOYEE').exists():
+                raise ValidationError({'employee': 'Invalid team employee.'})
+            queryset = queryset.filter(employee_id=int(employee))
         state = self.request.query_params.get('status', 'all')
         if state not in ('all', 'pending', 'processed'):
             raise ValidationError({'status': 'Use all, pending or processed.'})

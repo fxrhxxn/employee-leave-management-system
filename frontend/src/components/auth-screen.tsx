@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { ApiError, currentUser, homeFor, login, logout, User } from "@/lib/auth";
 
+import Workspace from "./leave-workspace";
 type Screen = "login" | "home" | User["role"];
 
 export default function AuthScreen({ screen }: { screen: Screen }) {
@@ -20,13 +21,11 @@ export default function AuthScreen({ screen }: { screen: Screen }) {
     async function restore() {
       const attempt = ++generation;
       setRestoring(true);
-      setReady(false);
-      setUser(null);
       setError("");
       try {
         const { user: restored } = await currentUser();
         if (!active || attempt !== generation) return;
-        if (screen !== restored.role) {
+        if (screen !== restored.role) { setUser(null); setReady(false);
           window.location.replace(homeFor(restored));
           return;
         }
@@ -34,7 +33,7 @@ export default function AuthScreen({ screen }: { screen: Screen }) {
         setReady(true);
       } catch (cause) {
         if (!active || attempt !== generation) return;
-        if (cause instanceof ApiError && cause.status === 401) {
+        if (cause instanceof ApiError && cause.status === 401) { setUser(null); setReady(false);
           if (screen !== "login") {
             window.location.replace("/login/");
             return;
@@ -50,7 +49,7 @@ export default function AuthScreen({ screen }: { screen: Screen }) {
     void restore();
     const onVisibility = () => {
       if (document.visibilityState === "visible") void restore();
-      else { ++generation; setRestoring(false); setReady(false); setUser(null); }
+      else { ++generation; setRestoring(false); }
     };
     const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) void restore(); };
     document.addEventListener("visibilitychange", onVisibility);
@@ -95,6 +94,7 @@ export default function AuthScreen({ screen }: { screen: Screen }) {
     }
   }
 
+  if (ready && user) return <><p role="alert">{error}</p><Workspace key={`${user.id}:${user.role}`} user={user} signOut={signOut} busy={busy || restoring} /></>;
   return (
     <main className="min-h-screen bg-slate-50 px-5 py-10 text-slate-900 sm:py-20">
       <div className="mx-auto max-w-lg">
