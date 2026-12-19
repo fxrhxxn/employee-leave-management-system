@@ -128,3 +128,13 @@ GET `/api/employee/leave-requests/calendar/?start=YYYY-MM-DD&end=YYYY-MM-DD` and
 GET `/api/manager/employees/` returns `{ "employees": [{"id": 3, "username": "employee01"}] }`, ordered by username and restricted to currently assigned Employees. Manager role required; staff/superuser flags do not bypass it; no-store response.
 
 Manager list and calendar accept optional `employee` (positive assigned Employee ID) and `category` (LOCAL/SICK/ABSENCE/OTHER). Invalid/out-of-team IDs and invalid categories return 400. Omitted parameters retain previous behavior. Filters apply server-side before pagination/range output; relative pagination preserves them. Calendar retains its 1–42-day window and whole-request status snapshot.
+
+## Stage 04C APIs
+
+All endpoints retain session authentication, role permissions, no-store responses and the established error envelope. POST requires CSRF.
+
+- POST `/api/employee/leave-requests/{id}/cancel/`: optional `{"cancellation_reason":"..."}` (max 500 characters; unknown fields rejected). Returns the existing request-detail shape. Only the owner can cancel an entirely pending, nonempty, non-cancelled request. Inaccessible IDs return 404; wrong roles 403; invalid input 400; finalized/repeated cancellation 409. No rows are deleted. Employee-first locking, then request/date locks, serializes cancellation with review/submission. Cancellation releases overlap reservations via the existing cancelled_at rule.
+- GET `/api/employee/dashboard/` and `/api/manager/dashboard/`: `{"period":"all_time","request_counts":{"PENDING":0,"APPROVED":0,"PARTIALLY_APPROVED":0,"REJECTED":0,"CANCELLED":0},"approved_days":"0.0"}`. Manager adds integer `team_members`. Scoped snapshot request output supplies derived statuses and exact decimal totals; cancelled leave contributes zero approved days. Manager UI omits the cancelled count, though it remains present in the response. Counts and days are all-time, not entitlement balances. Team-member count is a separate query, not a transaction-wide snapshot.
+- GET `/api/manager/leave-requests/{id}/availability/`: `{"entries":[{"date":"2026-12-21","duration":"AM","username":"employee02"}]}`. Target request must belong to current team. Only other team employees' approved individual dates on target dates appear; cancelled/pending/rejected leave is excluded. Approved portions of mixed requests are included. No reasons/comments are exposed. Advisory only; no decision restriction.
+
+Dashboards currently materialize scoped request snapshots in Python to reuse authoritative model derivations. This avoids inconsistent duplicate business rules but should be optimized for very large histories before production scale.
