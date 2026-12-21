@@ -4,6 +4,8 @@ ELMS is a responsive web application that replaces informal time-off messages wi
 
 This is an independent recruitment-assessment project, not an official Grubbs product. Leave rules are candidate-defined assumptions, not company policy, legal entitlements or payroll rules. Technical development is frozen. The reviewed implementation is integrated into `main` via [PR #28](https://github.com/fxrhxxn/employee-leave-management-system/pull/28), merge commit `c7f046929a34f37b20d963d445b46ed92d8df5c4` (21 December 2026). Final main-branch fresh-checkout verification passed on the developer's Windows/Docker computer (21 December 2026); public repository and project-board access also passed in a signed-out browser. The assessment is ready for the candidate to submit through the prescribed channel.
 
+The handover includes ten application screenshots in [docs/screenshots/](docs/screenshots/), captured on 21 December 2026 with synthetic assessment accounts. See [Visual demonstration](#visual-demonstration) for the complete employee-to-manager workflow.
+
 ## Contents
 
 - [Implemented functionality](#implemented-functionality)
@@ -280,6 +282,7 @@ Pop-Location
 | Stage 06A.2 documentation | Repository/configuration and Markdown/Git checks only; no new runtime validation claimed |
 | Stage 06B final integration (21 December 2026) | Live GitHub branch/diff/PR and authenticated project board checked; reviewed 72-file inventory and representative authorization/transaction/state paths; README blob matched the developer upload; three malformed U+0096 range dashes corrected in the supplementary API document (no executable changes); merge confirmed; feature head compared to merged main with zero file differences. No new CI or Docker test result claimed. |
 | Stage 06C final main checkout (21 December 2026) | Developer terminal evidence: fresh clone, isolated Docker build/migrate/seed, 98/98 in 16.591 seconds, HTTP 200/401, restart/recreation and original restoration; developer confirmed all nine browser checks and persisted outcomes after recreation. |
+| Final visual evidence (21 December 2026) | Ten developer-supplied desktop screenshots added to [docs/screenshots/](docs/screenshots/) in [commit `958f2b5`](https://github.com/fxrhxxn/employee-leave-management-system/commit/958f2b502acbb8b15044d957731ecea7e99caa8a). They illustrate the employee and manager workflows with synthetic data; not additional QA executions. Documentation only. |
 
 Coverage includes boundaries, roles, ownership/team isolation, CSRF, seeding, rollback, overlap/review/cancellation concurrency and response snapshots. Static/build checks do not establish visual equivalence. The substantive 20-case manual table is retained below.
 
