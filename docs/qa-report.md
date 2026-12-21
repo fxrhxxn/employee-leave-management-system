@@ -1,5 +1,23 @@
 # ELMS consolidated QA report — Stage 05A.3
 
+## Stage 05B.3 current reproducibility update - 21 December 2026
+
+The [primary README reproducibility record](../README.md#stage-05b3-reproducibility-record---20-21-december-2026) supersedes historical clean-checkout-pending statements below. Baseline independently verified clean in the expected repository on `feat/leave-management-workflows` at `17c03fc0e6a7864f0f23b42c54db20a0145ed8b4`.
+
+| Requirement / evidence category | Recorded result |
+|---|---|
+| Docker reproducibility / B-07 | Fresh checkout on the existing Windows computer, separate Compose project/network/volume. Student confirmed uncached builds and PostgreSQL pull; detailed build logs not retained. Terminal-supported Compose validation/startup; PostgreSQL/backend healthy, frontend running without a configured healthcheck. |
+| Migrations and repeatable sample data / B-07 | Terminal-supported 21 applied migrations, successful migration/system checks, initially empty database; seed created 6 accounts then left 6 unchanged on each of two reruns; all usernames, roles and manager mappings verified. |
+| Automated regression suite | Terminal-supported 98/98 passed in 16.255 seconds; temporary test database created/destroyed. Existing suite rerun, not additional distinct tests; earlier automated results remain historical. |
+| Employee-manager-employee workflow / A-01 | Student-reported browser Pass: two submissions, one approval and one rejection, employee visibility of decisions and rejection reason; checklist confirms persisted outcomes after restart and original application after restoration. Not independently observed by Codex. |
+| Persistence and restoration / B-07 | Terminal-supported isolated counts 2 requests/2 date records before and after restart; original counts 8/14 preserved after restoration; separate volumes verified; proxied health HTTP 200/status ok. Original containers restarted without rebuilding/recreating; isolated containers/volume retained. |
+
+Verification dates: 20-21 December 2026. README records resolution of shell environment injection, the PowerShell inspection quoting workaround and port 5433 ownership conflict. Frontend exit code 1 during intentional shutdown remains a non-blocking observation with uninvestigated cause despite successful subsequent startup/API communication.
+
+No independent-machine, Linux or CI verification claimed. Existing manual QA gaps and application limitations remain. Stage 05C, Stage 06A, final tracker/effort/AI records, public access, PR self-review/merge verification and Stage 06B submission remain outstanding; production deployment is not verified. Docker CLI unavailable in this documentation session; no application tests or database/container mutations rerun. Only the three intended documents are edited; no staging, commit or push performed. Student review remains pending.
+
+## Retained earlier-stage evidence
+
 ## Stage 05A.3 consolidated QA sign-off - 20 December 2026
 
 Functional development remains frozen at `6cd8a9f` on `feat/leave-management-workflows`. Stage 05A.3 baseline: README.md modified and the two supporting QA documents untracked; no unexpected functional changes. Locally recorded upstream is in sync (no fetch; live remote status unverified).

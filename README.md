@@ -1,8 +1,44 @@
 # Employee Leave Management System (ELMS)
 
-> **Status:** Stages 00-04C implemented at `6cd8a9f`; functional development frozen. Stage 05A.3 records 20 developer-reported manual QA passes with no defects reported. Stage 05B and remaining release gates are outstanding. Earlier sections retain historical evidence.
+> **Status:** Stages 00-04C implemented at `6cd8a9f`; functional development frozen. Stage 05A.3 records 20 developer-reported manual QA passes with no defects reported. Stage 05B reproducibility evidence is recorded below; remaining release gates are outstanding. Earlier sections retain historical evidence.
 
-## Stage 05A.3 consolidated QA sign-off - 20 December 2026
+## Stage 05B.3 reproducibility record - 20-21 December 2026
+
+Baseline independently verified by Codex: expected repository `employee-leave-management-system`, branch `feat/leave-management-workflows`, commit `17c03fc0e6a7864f0f23b42c54db20a0145ed8b4`, clean working tree before documentation edits. This section supersedes historical clean-checkout-pending statements below; earlier planning, decisions and QA evidence remain retained.
+
+Verification used a fresh clone of that branch/commit on the existing Windows computer with PowerShell, Docker Engine 29.10.2, Compose v5.8.1 and PostgreSQL 17.12. This was not an independent machine, Linux host or CI runner. A fresh local `.env` used independently generated secrets. Compose project `elms-clean-checkout` used a separate network and PostgreSQL volume.
+
+### Results and attribution
+
+Terminal-output-supported results below are recorded from the student's supplied verification evidence, not independently executed by Codex in this documentation stage. Build confirmation and browser reports are separately identified.
+
+| Check | Actual result / evidence |
+|---|---|
+| Build | Student confirmed successful PostgreSQL image pull and uncached frontend/backend builds using `--pull --no-cache`. Detailed build logs were not retained. Backend image `ce4b9b404895`; frontend image `72dbc7595b90`. Compose configuration validation passed (terminal evidence). |
+| Isolated startup | Original baseline: 8 leave requests / 14 leave date records. Original containers stopped without deleting volumes. Isolated startup succeeded in approximately 13 seconds; PostgreSQL/backend healthy, frontend running. Docker inspection verified separate volume `elms-clean-checkout_postgres_data` (terminal evidence). |
+| Initialization | All 21 committed migrations applied and marked applied; `migrate --check` passed; `makemigrations --check --dry-run` returned `No changes detected`; Django system check found no issues. Initial database: 0 users, 0 requests, 0 date records (terminal evidence). |
+| Seeding | First run: 6 created / 0 unchanged; second and third runs each: 0 created / 6 unchanged. All six usernames, roles and relationships verified: manager01 manages employee01/employee02; manager02 manages employee03/employee04 (terminal evidence). |
+| Automated tests | 98 discovered, 98 passed in 16.255 seconds; temporary test database created and destroyed; system check clear (terminal evidence). This reruns the existing suite, not 98 additional distinct tests. Earlier Stage 05A.1 results and overlapping 15-test run remain separate historical evidence. |
+| Browser workflow | Student-reported Pass: employee authentication and two separate submissions; manager authentication, approval of one and rejection of the other; employee sees both decisions and rejection reason. Student checklist confirmed persisted outcomes after restart. Codex did not independently observe these interactions; no request IDs, screenshots or extra results are claimed. |
+| Persistence | Before and after isolated restart: 2 requests / 2 date records. Proxied API health returned HTTP 200 and status ok both times; PostgreSQL/backend healthy, frontend running (terminal evidence). Count equality alone does not establish every field; browser outcome confirmation is student-reported. |
+| Restoration | Isolated containers stopped; ports 3000, 8000 and 5433 released. Original containers restarted without rebuild or recreation. Original volume `employee-leave-management-system_postgres_data` verified; counts preserved at 8 requests / 14 date records; proxied health HTTP 200/status ok (terminal evidence). Original application browser verification confirmed by student checklist. Original Git tree clean at `17c03fc` before documentation edits. Isolated containers and volume retained, not deleted. |
+
+Reviewed Compose configuration and Dockerfiles configure healthchecks for PostgreSQL and backend, not frontend: frontend running status is not healthcheck status. Both Dockerfiles run development servers. The reviewed seed command creates missing synthetic accounts, leaves matching accounts unchanged and refuses unexpected existing details; repeat runs do not reset existing passwords.
+
+### Environment issues and troubleshooting
+
+- VS Code `python.terminal.useEnvFile` injected eight application environment variables into PowerShell, potentially overriding Compose `.env` interpolation. Disabling it and opening a fresh terminal resolved the issue; all ten relevant variables were subsequently absent. The workspace settings file was not Git-tracked. For recurrence, inspect relevant variable names without printing secrets, remove unintended shell overrides or open a fresh terminal, then run `docker compose config --quiet` before startup.
+- PowerShell quoting caused the initial Docker inspect Go-template command to fail. JSON inspection with `ConvertFrom-Json` resolved the inspection issue.
+- Original restoration initially failed because isolated PostgreSQL still occupied host port 5433. Docker port ownership was confirmed, isolated containers stopped, ports released and original startup succeeded. For recurrence, inspect `docker ps` port mappings, identify the owning Compose project and stop its containers before starting the intended project; preserve volumes. Separate projects isolate networks/volumes, not fixed host ports.
+- Both frontend containers reported exit code 1 during intentional shutdown. Subsequent startup and API communication succeeded. Exact shutdown cause was not investigated: a non-blocking observation, not a proven application defect or resolved root cause.
+
+### Limitations and remaining work
+
+Stage 05B reproducibility evidence is recorded, pending student documentation review. Detailed build logs were not retained; manual browser results are student-reported. Existing QA/application limitations remain. Public repository access, final submission, final PR merge and production deployment have not been verified. Stage 05C technical/security review, Stage 06A README consolidation, final effort/AI records, tracker evidence, PR self-review/merge and access verification, and Stage 06B submission remain outstanding.
+
+Docker CLI was unavailable in Codex's execution environment. No application tests, builds, container mutations or database operations were rerun for this documentation-only stage. The root README remains the primary assessment document; full restructuring is deferred to Stage 06A.
+
+## Retained Stage 05A.3 consolidated QA sign-off - 20 December 2026
 
 Functional development remains frozen at `6cd8a9f` on `feat/leave-management-workflows`. Stage 05A.3 baseline: README.md modified and the two supporting QA documents untracked; no unexpected functional changes. Locally recorded upstream is in sync (no fetch; live remote status unverified).
 
@@ -107,7 +143,7 @@ Shared calendars now display Monday�Sunday headings (full names on wide layout
 
 The toolbar separates period navigation from view/assignment/submission actions. Date-range controls use bottom-aligned flexible rows, stacking at smaller widths. Shared sidebar layout fills available height and places sign-out below a divider at the bottom; a collapsible mobile menu keeps sign-out last. Grid borders, selected-cell backgrounds, draft styling, bounded scrollable entry areas and modal fieldsets use existing semantic tokens. No backend/API/business logic changes in this polish pass.
 
-Developer-supplied Docker evidence (not independently executed by Codex): `docker compose build backend frontend`, `docker compose up -d --wait` and `docker compose ps` succeeded; all three containers healthy. Docker Django system check reported zero issues, migration drift reported no changes, migration application check passed, and **85/85 backend tests passed in 14.889 seconds**.
+Developer-supplied Docker evidence (not independently executed by Codex): `docker compose build backend frontend`, `docker compose up -d --wait` and `docker compose ps` succeeded; PostgreSQL/backend healthy and frontend running (no frontend healthcheck configured). Docker Django system check reported zero issues, migration drift reported no changes, migration application check passed, and **85/85 backend tests passed in 14.889 seconds**.
 
 Independent polish checks: frontend lint, TypeScript and production build passed; Git whitespace check passed. Backend tests were not rerun for presentation-only changes. Browser discovery was attempted, but the browser access host was unavailable (no connected browser tabs); no screenshot, viewport, keyboard or interaction pass is claimed. Native browser windows were detected but not controlled. Stage 04C must verify 320/390/768/1024/1440 widths, weekday alignment, crowded cells, drag/double-click/keyboard selection, modal focus, date-range alignment, mobile menu and bottom sign-out. Implementation is ready for that visual acceptance review, not a claim that acceptance testing has passed.
 
@@ -351,7 +387,7 @@ docker compose up -d --build --wait
 docker compose ps
 ```
 
-The individual build, start and communication checks have been verified locally; the combined fresh-clone procedure remains to be verified. The Dockerfiles run development servers, not production servers.
+Fresh-checkout build, startup and communication evidence is recorded in Stage 05B.3 above with attribution and limitations. The Dockerfiles run development servers, not production servers.
 
 | Service | Address |
 |---|---|
