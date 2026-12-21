@@ -12,6 +12,7 @@ This is an independent recruitment-assessment project, not an official Grubbs pr
 - [Business rules](#business-rules)
 - [Installation and execution](#installation-and-execution)
 - [Synthetic accounts and walkthrough](#synthetic-accounts-and-walkthrough)
+- [Visual demonstration](#visual-demonstration)
 - [Testing and verification](#testing-and-verification)
 - [Defects and retesting](#defects-and-retesting)
 - [Development history and decisions](#development-history-and-decisions)
@@ -221,6 +222,31 @@ Initial password for all six: **`ELMS-Synthetic-2026!`**. This is a documented s
 7. Demonstrate partial approval with a multi-date request and mixed decisions. Demonstrate cancellation with a separate entirely pending request: history remains and slots are released. Finalized requests cannot be cancelled.
 
 These demonstrations create records; use synthetic data. Inspect history before retrying an uncertain submission. Advisory availability informs review but never automatically decides it.
+
+## Visual demonstration
+
+Developer-supplied desktop screenshots captured on 21 December 2026 using synthetic assessment accounts and demonstration requests. These show the local application, not a separate execution of the final isolated main-branch QA suite. Dashboard counts are illustrative snapshots; the recorded test results and limitations remain in [Testing and verification](#testing-and-verification). The sign-in screenshot is cropped to exclude the browser toolbar and personal profile icon; the other captures are unchanged.
+
+| Screenshot (full resolution) | What it shows |
+|---|---|
+| [Sign-in](docs/screenshots/01-login.webp) | Empty username/password form for pre-created accounts. |
+| [Employee dashboard](docs/screenshots/02-employee-dashboard.webp) | Own all-time request counts and approved-day total, not entitlement balances. |
+| [Employee request history](docs/screenshots/03-employee-requests.webp) | Saved request statuses, date ranges and requested/approved durations. |
+| [Employee leave planner](docs/screenshots/04-leave-calendar.webp) | Month calendar with weekday labels, range controls and saved outcomes. |
+| [Assign leave](docs/screenshots/05-assign-leave.webp) | One date-selection dialog with category, duration and reason. |
+| [Confirm complete leave draft](docs/screenshots/06-confirm-submission.webp) | Grouped request preview and category/day totals before submission; Local morning totals 0.5 day. |
+| [Manager dashboard](docs/screenshots/07-manager-dashboard.webp) | Team-member count, request status counts and approved-day total. |
+| [Manager pending requests](docs/screenshots/08-team-requests.webp) | Team-scoped table with employee/category/status filters; request #9 is pending. |
+| [Manager request review](docs/screenshots/09-manager-review.webp) | Pending morning request #9, advisory team availability, decision controls and draft bulk shortcuts. |
+| [Saved approval](docs/screenshots/10-approved-request.webp) | Request #9 approved for 0.5 day, reviewer metadata and read-only final outcome. |
+
+**Employee leave planner**
+
+![Employee month calendar with weekday headers, date-range controls, and saved leave outcomes](docs/screenshots/04-leave-calendar.webp)
+
+**Saved manager approval**
+
+![Manager request detail showing a saved half-day approval, reviewer metadata, and read-only state](docs/screenshots/10-approved-request.webp)
 
 ## Testing and verification
 
