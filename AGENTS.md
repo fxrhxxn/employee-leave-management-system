@@ -1,0 +1,12 @@
+# ELMS development conventions
+
+- Keep Next.js App Router URLs and layouts in `frontend/src/app`. Read the additional frontend instructions and installed framework documentation before changing framework behavior.
+- Organize application UI in `frontend/src/features`; use lowercase kebab-case directories and files. Colocate a feature's components, hooks, types and API helpers when each has a distinct responsibility. Keep shared primitives in `components/ui` and general transport/utilities in `lib`.
+- Components own presentation and simple interactions. Extract substantial state/effect workflows into focused `use-*` hooks, preserving dependencies, cleanup, request timing and state lifetime. Keep pure calculations separate from rendering. Avoid trivial wrappers and unnecessary abstractions.
+- Preserve compatibility exports until their removal is explicitly authorized. Keep API contracts and runtime validation together; do not duplicate transport implementations or bypass session/CSRF handling.
+- Retain Django apps, model identities and migrations. Services own business transactions; query helpers preserve evaluation timing. Never change employee-first locking, authorization or response snapshots incidentally during refactoring.
+- Use two spaces and a 100-column soft target for frontend code; four spaces and Black's 88-column target for Python. Use PascalCase component/type names, camelCase frontend values and snake_case Python values. Preserve import side effects and meaningful JSX whitespace.
+- Keep theme tokens and shared/cascade-dependent CSS global. Introduce colocated CSS Modules only with selector, cascade and visual-equivalence review. Preserve Tailwind and existing accessibility styles.
+- Comment non-obvious constraints and decisions, not obvious syntax. Keep assessment evidence in the root README; distinguish executed checks from reported or deferred verification.
+- Validate logical change groups with lint and TypeScript. Before handoff run the production build, Django checks, migration drift/application checks and the full regression suite using an isolated test database. Preserve all assertions and expectations; never weaken tests to accommodate a regression. Review routes, API contracts, browser behavior and the complete diff.
+- Do not introduce dependencies or broad reorganizations without authorization. Preserve secrets, synthetic credentials, development records and Docker volumes. Do not stage, commit, push, merge or change remote settings without explicit authorization; use focused commits after review.
