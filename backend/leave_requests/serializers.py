@@ -8,7 +8,9 @@ from .models import LeaveRequest, LeaveRequestDate
 class StrictSerializer(serializers.Serializer):
     def to_internal_value(self, data):
         if isinstance(data, dict) and set(data) - set(self.fields):
-            raise serializers.ValidationError({'non_field_errors': ['Unknown or read-only fields supplied.']})
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Unknown or read-only fields supplied."]}
+            )
         return super().to_internal_value(data)
 
 
@@ -19,14 +21,26 @@ class DateInput(StrictSerializer):
 
 class SubmissionInput(StrictSerializer):
     category = serializers.ChoiceField(choices=LeaveRequest.Category.choices)
-    explanation = serializers.CharField(max_length=500, required=False, default='', allow_blank=True, trim_whitespace=False)
+    explanation = serializers.CharField(
+        max_length=500,
+        required=False,
+        default="",
+        allow_blank=True,
+        trim_whitespace=False,
+    )
     dates = DateInput(many=True, allow_empty=False, max_length=90)
 
 
 class DecisionInput(StrictSerializer):
     id = serializers.IntegerField(min_value=1)
-    decision = serializers.ChoiceField(choices=['APPROVED', 'REJECTED'])
-    comment = serializers.CharField(max_length=500, required=False, default='', allow_blank=True, trim_whitespace=False)
+    decision = serializers.ChoiceField(choices=["APPROVED", "REJECTED"])
+    comment = serializers.CharField(
+        max_length=500,
+        required=False,
+        default="",
+        allow_blank=True,
+        trim_whitespace=False,
+    )
 
 
 class ReviewInput(StrictSerializer):
@@ -36,7 +50,15 @@ class ReviewInput(StrictSerializer):
 class DateOutput(serializers.ModelSerializer):
     class Meta:
         model = LeaveRequestDate
-        fields = ['id', 'date', 'duration', 'decision', 'reviewer', 'decided_at', 'comment']
+        fields = [
+            "id",
+            "date",
+            "duration",
+            "decision",
+            "reviewer",
+            "decided_at",
+            "comment",
+        ]
         read_only_fields = fields
 
 
@@ -45,29 +67,50 @@ class RequestOutput(serializers.ModelSerializer):
         from .queries import response_requests
 
         # Service results are reloaded in one statement too, including parent metadata.
-        if not hasattr(instance, '_date_snapshot'):
+        if not hasattr(instance, "_date_snapshot"):
             instance = response_requests().get(pk=instance.pk)
         snapshot = copy(instance)
         snapshot._response_dates = []
         for item in instance._date_snapshot:
             values = dict(item)
-            values['date'] = date.fromisoformat(values['date'])
-            if values['decided_at'] is not None:
-                values['decided_at'] = parse_datetime(values['decided_at'])
-            snapshot._response_dates.append(LeaveRequestDate(request_id=instance.pk, **values))
+            values["date"] = date.fromisoformat(values["date"])
+            if values["decided_at"] is not None:
+                values["decided_at"] = parse_datetime(values["decided_at"])
+            snapshot._response_dates.append(
+                LeaveRequestDate(request_id=instance.pk, **values)
+            )
         return super().to_representation(snapshot)
 
-    dates = DateOutput(source='date_records', many=True, read_only=True)
+    dates = DateOutput(source="date_records", many=True, read_only=True)
     status = serializers.CharField(read_only=True)
     start_date = serializers.DateField(read_only=True)
     end_date = serializers.DateField(read_only=True)
-    total_days = serializers.DecimalField(max_digits=4, decimal_places=1, read_only=True)
-    approved_days = serializers.DecimalField(max_digits=4, decimal_places=1, read_only=True)
-    employee_username = serializers.CharField(source='employee.username', read_only=True)
+    total_days = serializers.DecimalField(
+        max_digits=4, decimal_places=1, read_only=True
+    )
+    approved_days = serializers.DecimalField(
+        max_digits=4, decimal_places=1, read_only=True
+    )
+    employee_username = serializers.CharField(
+        source="employee.username", read_only=True
+    )
 
     class Meta:
         model = LeaveRequest
-        fields = ['id', 'employee', 'employee_username', 'category', 'explanation', 'submitted_at',
-                  'cancelled_at', 'cancellation_reason', 'status', 'start_date', 'end_date',
-                  'total_days', 'approved_days', 'dates']
+        fields = [
+            "id",
+            "employee",
+            "employee_username",
+            "category",
+            "explanation",
+            "submitted_at",
+            "cancelled_at",
+            "cancellation_reason",
+            "status",
+            "start_date",
+            "end_date",
+            "total_days",
+            "approved_days",
+            "dates",
+        ]
         read_only_fields = fields
