@@ -2,7 +2,7 @@
 
 ELMS is a responsive web application that replaces informal time-off messages with a traceable Employee → Manager → Employee workflow. Employees, including smartphone-first field technicians, plan leave and inspect saved outcomes. Managers review only their assigned team. The scope prioritizes correct transactions, privacy and reproducible local execution.
 
-This is an independent recruitment-assessment project, not an official Grubbs product. Leave rules are candidate-defined assumptions, not company policy, legal entitlements or payroll rules. Technical development is frozen. Documentation baseline: `feat/leave-management-workflows` at `d2ecfe27d2b877cb18e00c2ddf1389c29a81536b`, with PR #27 merged. Final main-branch fresh-checkout and external-access checks remain outstanding.
+This is an independent recruitment-assessment project, not an official Grubbs product. Leave rules are candidate-defined assumptions, not company policy, legal entitlements or payroll rules. Technical development is frozen. The reviewed implementation is integrated into `main` via [PR #28](https://github.com/fxrhxxn/employee-leave-management-system/pull/28), merge commit `c7f046929a34f37b20d963d445b46ed92d8df5c4` (21 December 2026). Final main-branch fresh-checkout and unauthenticated external-access checks remain outstanding.
 
 ## Contents
 
@@ -127,11 +127,11 @@ Use Git, Windows PowerShell and Docker Desktop with Linux containers and a worki
 ```powershell
 git clone https://github.com/fxrhxxn/employee-leave-management-system.git
 Set-Location employee-leave-management-system
-git switch feat/leave-management-workflows
+git switch main
 Copy-Item .env.example .env
 ```
 
-This branch contains the reviewed implementation at the documentation baseline. Final integration into `main` and its fresh-checkout verification are separate steps. Public clone access has not been verified.
+`main` contains the reviewed implementation. Final fresh-checkout execution on `main` remains pending; historical reproducibility results are retained below. The repository is currently private; cloning requires authorized access until the candidate approves public visibility.
 
 For a **fresh** `.env` only, generate distinct secrets without printing them:
 
@@ -252,6 +252,7 @@ Pop-Location
 | Stage 05C.3A corrections | Lint/types/build passed, 12/12 static pages; 88 source files decoded as UTF-8 with zero remaining U+FFFD; four lines matched baseline; whitespace check passed |
 | Targeted suites | Overlap full suite; 15 enhancement tests are not 15 additional unique tests |
 | Stage 06A.2 documentation | Repository/configuration and Markdown/Git checks only; no new runtime validation claimed |
+| Stage 06B final integration (21 December 2026) | Live GitHub branch/diff/PR and authenticated project board checked; reviewed 72-file inventory and representative authorization/transaction/state paths; README blob matched the developer upload; three malformed U+0096 range dashes corrected in the supplementary API document (no executable changes); merge confirmed; feature head compared to merged main with zero file differences. No new CI or Docker test result claimed. |
 
 Coverage includes boundaries, roles, ownership/team isolation, CSRF, seeding, rollback, overlap/review/cancellation concurrency and response snapshots. Static/build checks do not establish visual equivalence. The substantive 20-case manual table is retained below.
 
@@ -270,6 +271,10 @@ On 21 December 2026 the developer confirmed successful `docker compose build fro
 | FC05 | Existing request-detail functionality | Functionality unchanged | As expected | Pass |
 
 These five developer-reported checks are separate from the 23-item checklist and automated source inspection.
+
+### Final main-branch verification — pending
+
+The merged application tree was verified against the reviewed feature head on 21 December 2026. The GitHub review did not have Docker or a fresh checkout runtime; all previously reported test and browser results remain historical. The final candidate verification must record the exact main commit, Compose build/start and isolated database volume, all 21 migrations and no drift, six seeded accounts and repeatability, 98 regression tests, proxy health, employee→manager approval/rejection→employee saved outcomes, restart/recreation persistence, restoration of the original volume and records, and clean Git status. Public repository and tracker access must be confirmed separately before submission. Do not publish local `.env`, test data, or recruitment correspondence.
 
 ## Defects and retesting
 
@@ -290,7 +295,7 @@ Earlier corrections included explicit role validation, repeatable seed safeguard
 
 ## Development history and decisions
 
-[Project tracker](https://github.com/users/fxrhxxn/projects/1) · [Initial dated board transcription](docs/evidence/planning/2026-12-16-initial-board.csv). Initial capture: 24 tasks; T01/T02 In review, T03 Ready, 21 Backlog. It is a dated transcription, not a native export or current board snapshot. Public access/final tracker state are not verified.
+[Project tracker](https://github.com/users/fxrhxxn/projects/1) · [Initial dated board transcription](docs/evidence/planning/2026-12-16-initial-board.csv). Initial capture: 24 tasks; T01/T02 In review, T03 Ready, 21 Backlog. It is a dated transcription, not a native export or current board snapshot. On 21 December 2026, all 24 issues were reconciled with historical implementation and QA evidence: 21 closed/Done and three release-gate tasks remain open. The authenticated live board was inspected; T22 README evidence is In progress, T23 final checkout is Ready, and T24 final review/submission is Backlog. Optional enhancements are explicitly deferred where applicable. Unauthenticated public access is not verified.
 
 | Stage | Local Git evidence |
 |---|---|
@@ -302,9 +307,10 @@ Earlier corrections included explicit role validation, repeatable seed safeguard
 | 04C cancellation/dashboard/availability | `6cd8a9f` |
 | 05A QA / 05B reproducibility | `17c03fc` / `5b92cd4` |
 | 05C formatting/refactor/evidence | `a848e0e`, `9a64c7e`, `79376d4`; PR #27 merge `d2ecfe2` |
-| 06A documentation | This consolidation; final main-branch verification/submission pending |
+| 06A documentation | Consolidation `a811d5f`; anchored PowerShell replacements verified |
+| 06B integration | API documentation range-dash correction `37c0411`; PR #28 merge `c7f0469`; final main checkout and submission pending |
 
-[PR #25](https://github.com/fxrhxxn/employee-leave-management-system/pull/25), [PR #26](https://github.com/fxrhxxn/employee-leave-management-system/pull/26) and [PR #27](https://github.com/fxrhxxn/employee-leave-management-system/pull/27) have merge evidence in local history. This does not verify live public access or all self-review content. PR #27 is no longer a pending merge.
+[PR #25](https://github.com/fxrhxxn/employee-leave-management-system/pull/25), [PR #26](https://github.com/fxrhxxn/employee-leave-management-system/pull/26), [PR #27](https://github.com/fxrhxxn/employee-leave-management-system/pull/27) and [PR #28](https://github.com/fxrhxxn/employee-leave-management-system/pull/28) are merged. PR #28 includes an [AI-assisted review record](https://github.com/fxrhxxn/employee-leave-management-system/pull/28#pullrequestreview-6445991015) explicitly attributed to ChatGPT, prior Codex reviews and candidate-provided QA. Candidate personal confirmation, if required, remains separate. Public access remains unchecked.
 
 The complete pre-consolidation record is preserved in [README at d2ecfe2](https://github.com/fxrhxxn/employee-leave-management-system/blob/d2ecfe27d2b877cb18e00c2ddf1389c29a81536b/README.md), also available locally through `git show d2ecfe2:README.md`. Supplementary QA/traceability/API documents remain historical evidence; earlier pending-state statements do not override this handover. Original task dependencies, priorities, decisions and risks are retained below.
 
@@ -340,9 +346,9 @@ This bounded review is not exhaustive security certification, penetration testin
 | Repeatable data/persistence/setup | Seed tests and historical repeatability/persistence evidence |
 | Manual QA and retesting | 20 scenarios, 23-item collective report, FC01–FC05 and defect table |
 | Automated checks | Latest full independent suite 98/98 and frontend validation |
-| History/PRs | Local commits/merges; live self-review/access checks outstanding |
+| History/PRs | PRs #25–#28 merged; PR #28 AI-assisted review and main integration verified via GitHub; public access pending |
 | Effort/AI | Developer estimate and responsibilities below |
-| Final delivery | README review, final integration/main clean checkout, public repository/tracker access and prescribed submission pending |
+| Final delivery | README review and integration complete; final `main` clean checkout, final evidence closure, public repository/tracker access and prescribed submission pending |
 
 The confidential original brief was not found in the repository and was not independently inspected for this consolidation. Coverage uses repository traceability and developer-supplied requirements. No recruitment PDF/correspondence is copied. [Requirements traceability](docs/requirements-traceability.md) and [QA report](docs/qa-report.md) retain historical mappings/details.
 
@@ -354,7 +360,7 @@ Known limitations and future work:
 - Frontend has no Compose healthcheck. Shutdown exit code 1 remains unexplained despite successful subsequent startup/API use.
 - Drafts do not survive full reload. No batch idempotency guarantee/automatic retry; inspect history after uncertain outcomes.
 - Collective reports do not establish exhaustive accessibility, screen-reader, browser-matrix or malformed-response coverage. Screenshots/individual fixture logs are not claimed.
-- Final `main` clean-checkout verification has **not** passed yet. After authorized integration, repeat fresh clone/build/start/migrate/seed/test, approval/rejection and persistence checks in an isolated project/volume with controlled ports. Rebuilt working-environment checks are distinct from this gate.
+- Final `main` clean-checkout verification has **not been executed**. Repeat fresh clone/build/start/migrate/seed/test, approval/rejection and persistence checks in an isolated project/volume with controlled ports. Rebuilt working-environment checks and the pre-refactor clean checkout are distinct from this gate.
 
 ## Effort and AI assistance
 
@@ -362,7 +368,7 @@ The developer estimates **approximately 30 hours total**, covering planning, imp
 
 | Contributor/tool | Role |
 |---|---|
-| ChatGPT | Requirements analysis, planning, architecture discussion, technical explanations, review coordination, QA planning and documentation guidance |
+| ChatGPT | Requirements analysis, planning, architecture discussion, technical explanations, review coordination, QA planning, documentation guidance and authorized GitHub finalization (issue evidence, PR review/merge and README status updates) |
 | Codex | Implementation assistance, formatting/refactoring, automated validation, technical/security review and documentation assistance |
 | Developer | Requirements interpretation, architecture/product decisions, authorization, manual tests, Docker verification, generated-change review, Git commits/integration and final responsibility |
 
