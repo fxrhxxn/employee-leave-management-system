@@ -10,7 +10,7 @@ class RelativePageNumberPagination(PageNumberPagination):
         if url is None:
             return None
         parts = urlsplit(url)
-        return urlunsplit(('', '', parts.path, parts.query, ''))
+        return urlunsplit(("", "", parts.path, parts.query, ""))
 
     def get_next_link(self):
         return self.relative(super().get_next_link())

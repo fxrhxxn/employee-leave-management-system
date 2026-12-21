@@ -18,18 +18,20 @@ class LoginInput(serializers.Serializer):
 
     def to_internal_value(self, data):
         if not isinstance(data, dict) or any(
-            not isinstance(data.get(field), str) for field in ('username', 'password')
+            not isinstance(data.get(field), str) for field in ("username", "password")
         ):
-            raise serializers.ValidationError({'non_field_errors': ['Username and password must be strings.']})
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Username and password must be strings."]}
+            )
         return super().to_internal_value(data)
 
 
 def user_data(user):
-    return {'id': user.pk, 'username': user.username, 'role': user.role}
+    return {"id": user.pk, "username": user.username, "role": user.role}
 
 
-@method_decorator(never_cache, name='dispatch')
-@method_decorator(csrf_protect, name='dispatch')
+@method_decorator(never_cache, name="dispatch")
+@method_decorator(csrf_protect, name="dispatch")
 class AuthView(APIView):
     # Explicit protection is essential: DRF session authentication alone does
     # not enforce CSRF for anonymous login requests.
@@ -41,7 +43,7 @@ class CsrfView(AuthView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        return Response({'csrfToken': get_token(request)})
+        return Response({"csrfToken": get_token(request)})
 
 
 class LoginView(AuthView):
@@ -52,18 +54,18 @@ class LoginView(AuthView):
         serializer.is_valid(raise_exception=True)
         user = authenticate(request, **serializer.validated_data)
         if user is None:
-            raise AuthenticationFailed('Invalid username or password.')
+            raise AuthenticationFailed("Invalid username or password.")
         login(request, user)
         # login() rotates the CSRF secret. Return a token for the new secret.
-        return Response({'user': user_data(user), 'csrfToken': get_token(request)})
+        return Response({"user": user_data(user), "csrfToken": get_token(request)})
 
 
 class MeView(AuthView):
     def get(self, request):
-        return Response({'user': user_data(request.user)})
+        return Response({"user": user_data(request.user)})
 
 
 class LogoutView(AuthView):
     def post(self, request):
         logout(request)
-        return Response({'detail': 'Logged out.'})
+        return Response({"detail": "Logged out."})
