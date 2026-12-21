@@ -2,7 +2,7 @@
 
 ELMS is a responsive web application that replaces informal time-off messages with a traceable Employee → Manager → Employee workflow. Employees, including smartphone-first field technicians, plan leave and inspect saved outcomes. Managers review only their assigned team. The scope prioritizes correct transactions, privacy and reproducible local execution.
 
-This is an independent recruitment-assessment project, not an official Grubbs product. Leave rules are candidate-defined assumptions, not company policy, legal entitlements or payroll rules. Technical development is frozen. The reviewed implementation is integrated into `main` via [PR #28](https://github.com/fxrhxxn/employee-leave-management-system/pull/28), merge commit `c7f046929a34f37b20d963d445b46ed92d8df5c4` (21 December 2026). Final main-branch fresh-checkout verification passed on the developer's Windows/Docker computer (21 December 2026); unauthenticated external-access checks and submission remain separate release gates.
+This is an independent recruitment-assessment project, not an official Grubbs product. Leave rules are candidate-defined assumptions, not company policy, legal entitlements or payroll rules. Technical development is frozen. The reviewed implementation is integrated into `main` via [PR #28](https://github.com/fxrhxxn/employee-leave-management-system/pull/28), merge commit `c7f046929a34f37b20d963d445b46ed92d8df5c4` (21 December 2026). Final main-branch fresh-checkout verification passed on the developer's Windows/Docker computer (21 December 2026); public repository and project-board access also passed in a signed-out browser. The assessment is ready for the candidate to submit through the prescribed channel.
 
 ## Contents
 
@@ -131,7 +131,7 @@ git switch main
 Copy-Item .env.example .env
 ```
 
-`main` contains the reviewed implementation. Fresh-checkout execution at `9b113219fa96eebcf7442d33cf5d7a238068657f` passed on 21 December 2026. The candidate authorized public publication after final review; unauthenticated access is verified separately below.
+`main` contains the reviewed implementation. Fresh-checkout execution at `9b113219fa96eebcf7442d33cf5d7a238068657f` passed on 21 December 2026. The candidate authorized public publication after final review; both the repository and project board are now public, and signed-out access passed (see verification below).
 
 For a **fresh** `.env` only, generate distinct secrets without printing them:
 
@@ -290,7 +290,13 @@ These five developer-reported checks are separate from the 23-item checklist and
 | Restart and container recreation | Before restart 2 requests/2 leave dates; after restart 2/2; after `down` (without volume deletion) and `up` 2/2. Proxied health HTTP 200 after both operations. Developer separately confirmed approval, rejection and rejection reason visible in browser after recreation | Developer terminal + browser confirmation, Pass |
 | Restoration | Final containers stopped; all three volumes retained. Original containers started without rebuild/recreation; original mount `employee-leave-management-system_postgres_data` verified. Original 8 requests/14 dates unchanged; HTTP 200/status ok; Git trees clean | Developer terminal, Pass |
 
-The final checkout reruns the same existing 98-test suite, not 98 additional unique tests. No fresh frontend lint/type/production-build run, independent second machine evaluation, exhaustive browser/accessibility audit or CI run is claimed at this stage; earlier verified results are retained. Docker containers run development servers, not a production deployment. No new application defect reported in this round. Public repository/project access and prescribed submission remain separate from technical verification. Do not publish local `.env`, test data, or recruitment correspondence.
+The final checkout reruns the same existing 98-test suite, not 98 additional unique tests. No fresh frontend lint/type/production-build run, independent second machine evaluation, exhaustive browser/accessibility audit or CI run is claimed at this stage; earlier verified results are retained. Docker containers run development servers, not a production deployment. No new application defect reported in this round. Public access has now been separately verified. Do not publish local `.env`, test data, or recruitment correspondence.
+
+### Final publication and external-access verification — 21 December 2026
+
+Following the candidate's explicit approval, the repository and linked project board were changed to Public. ChatGPT verified both visibility settings and opened each of the following pages in a separate signed-out GitHub browser: the [repository and rendered README](https://github.com/fxrhxxn/employee-leave-management-system), [project board](https://github.com/users/fxrhxxn/projects/1), [merged PR #28 and review record](https://github.com/fxrhxxn/employee-leave-management-system/pull/28), and [final tracker issue #22](https://github.com/fxrhxxn/employee-leave-management-system/issues/22). All four pages rendered without authentication. The board displayed 23 Done and one In progress (T24). No actual assessment submission is claimed.
+
+Before publication, a targeted disclosure review inspected the tracked tree, five branches, 29 commits reachable from the then-current main, 119 unique changed filenames, available patches and issue/PR descriptions. No private `.env`, confidential recruitment document or selected credential-pattern match was found in the inspected material. Some binary/oversized patches were unavailable; this was not an exhaustive secret/history audit. Synthetic assessment credentials are intentionally documented. Final technical evidence is in the preceding section. Subsequent changes are documentation-only.
 
 ## Defects and retesting
 
@@ -311,7 +317,7 @@ Earlier corrections included explicit role validation, repeatable seed safeguard
 
 ## Development history and decisions
 
-[Project tracker](https://github.com/users/fxrhxxn/projects/1) · [Initial dated board transcription](docs/evidence/planning/2026-12-16-initial-board.csv). Initial capture: 24 tasks; T01/T02 In review, T03 Ready, 21 Backlog. It is a dated transcription, not a native export or current board snapshot. On 21 December 2026, all 24 issues were reconciled with historical implementation and QA evidence; 21 were closed/Done and three release-gate tasks remained open. Final main-checkout evidence is now recorded above for T22/T23; T24 final review/submission is a separate gate. Optional enhancements are explicitly deferred where applicable. Live public access verification is recorded separately.
+[Project tracker](https://github.com/users/fxrhxxn/projects/1) · [Initial dated board transcription](docs/evidence/planning/2026-12-16-initial-board.csv). Initial capture: 24 tasks; T01/T02 In review, T03 Ready, 21 Backlog. It is a dated transcription, not a native export or current board snapshot. On 21 December 2026, all 24 issues were reconciled with historical implementation and QA evidence; initially 21 were closed/Done and three release-gate tasks remained open. T22 and T23 were closed after final main-checkout verification. The public board was verified in a signed-out browser with **23 Done and one In progress** (T24). T24 remains open until the candidate actually submits the assessment. Optional enhancements are explicitly deferred where applicable.
 
 | Stage | Local Git evidence |
 |---|---|
@@ -327,7 +333,7 @@ Earlier corrections included explicit role validation, repeatable seed safeguard
 | 06B integration | API documentation range-dash correction `37c0411`; PR #28 merge `c7f0469` |
 | 06C final verification | Fresh clone at `9b11321`; 98 regression tests, nine browser checks, post-recreation browser confirmation and isolated persistence/restoration passed (developer evidence) |
 
-[PR #25](https://github.com/fxrhxxn/employee-leave-management-system/pull/25), [PR #26](https://github.com/fxrhxxn/employee-leave-management-system/pull/26), [PR #27](https://github.com/fxrhxxn/employee-leave-management-system/pull/27) and [PR #28](https://github.com/fxrhxxn/employee-leave-management-system/pull/28) are merged. PR #28 includes an [AI-assisted review record](https://github.com/fxrhxxn/employee-leave-management-system/pull/28#pullrequestreview-6445991015) explicitly attributed to ChatGPT, prior Codex reviews and candidate-provided QA. The developer personally reviewed and accepted the PR #28 review record on 21 December 2026. Public access is checked separately.
+[PR #25](https://github.com/fxrhxxn/employee-leave-management-system/pull/25), [PR #26](https://github.com/fxrhxxn/employee-leave-management-system/pull/26), [PR #27](https://github.com/fxrhxxn/employee-leave-management-system/pull/27) and [PR #28](https://github.com/fxrhxxn/employee-leave-management-system/pull/28) are merged. PR #28 includes an [AI-assisted review record](https://github.com/fxrhxxn/employee-leave-management-system/pull/28#pullrequestreview-6445991015) explicitly attributed to ChatGPT, prior Codex reviews and candidate-provided QA. The developer personally reviewed and accepted the PR #28 review record on 21 December 2026. The merged PR and its review record were subsequently accessible in a signed-out browser.
 
 The complete pre-consolidation record is preserved in [README at d2ecfe2](https://github.com/fxrhxxn/employee-leave-management-system/blob/d2ecfe27d2b877cb18e00c2ddf1389c29a81536b/README.md), also available locally through `git show d2ecfe2:README.md`. Supplementary QA/traceability/API documents remain historical evidence; earlier pending-state statements do not override this handover. Original task dependencies, priorities, decisions and risks are retained below.
 
@@ -363,9 +369,9 @@ This bounded review is not exhaustive security certification, penetration testin
 | Repeatable data/persistence/setup | Seed tests, historical and final main-branch repeatability/persistence/restoration evidence |
 | Manual QA and retesting | 20 scenarios, 23-item collective report, FC01–FC05, final nine-check browser confirmation and defect table |
 | Automated checks | Full independent suite 98/98 and frontend validation; final developer Docker rerun 98/98 in 16.591 seconds |
-| History/PRs | PRs #25–#28 merged; PR #28 AI-assisted review and main integration verified via GitHub; public access pending |
+| History/PRs | PRs #25–#28 merged; PR #28 AI-assisted review and main integration verified via GitHub; signed-out public access passed |
 | Effort/AI | Developer estimate and responsibilities below |
-| Final delivery | README review, integration and final `main` clean checkout complete; visibility/access verification and prescribed submission remain separate gates |
+| Final delivery | README review, integration, final `main` clean checkout and public access verification complete; candidate submission remains pending |
 
 The confidential original brief was not found in the repository and was not independently inspected for this consolidation. Coverage uses repository traceability and developer-supplied requirements. No recruitment PDF/correspondence is copied. [Requirements traceability](docs/requirements-traceability.md) and [QA report](docs/qa-report.md) retain historical mappings/details.
 
