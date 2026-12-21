@@ -1,5 +1,43 @@
 # Employee Leave Management System (ELMS)
 
+## Stage 05C.3A final technical corrections - 21 December 2026
+
+The developer accepted the Stage 05C.3 independent review: zero Critical, High or Medium findings and two Low findings. This focused remediation restores four request-detail separators to the exact U+00B7 middle dots from `a848e0e` and reconciles the current runtime-verification status. Both Low findings are corrected and the targeted validation below passed. No feature, logic, API, backend, test, migration, dependency or Docker configuration changes are included.
+
+Evidence remains distinct: Stage 05B documents the historical pre-refactoring clean checkout; Stage 05C.1 records post-refactoring automated validation; Stage 05C.2 records developer-reported rebuilt Docker/backend verification, record preservation and all 23 targeted browser checks; Stage 05C.3 records the independent technical review. That independent review passed all 98 backend tests in 32.433 seconds outside the sandbox after timezone-file access restrictions affected the initial run; the isolated test database was destroyed. It also passed frontend lint, TypeScript and production build checks. Browser and Docker results were not independently replayed.
+
+Stage 05C.3A executed validation: `npm.cmd run lint`, `.\node_modules\.bin\tsc.cmd --noEmit --incremental false` and `npm.cmd run build` from `frontend/` passed; the build generated 12/12 static pages. Strict UTF-8 inspection of 88 hand-authored frontend/backend source files found no U+FFFD replacement characters after correction. All four corrected display lines matched the Phase 1 formatting commit exactly after indentation normalization. `git diff --check` passed (README line-ending warning only), and `git status --short` retained the existing Phase 2 inventory. The backend suite is not repeated for this display-text/documentation-only correction. Developer-side frontend image rebuild and visual inspection of the four corrected locations remain outstanding.
+
+Retained limitations: CSS modularization is deferred; Docker uses development servers; production hardening remains outside the verified local configuration; secret scanning was limited, not exhaustive; the intentional frontend shutdown exit-code observation remains unexplained. Final external-access, tracker, PR/self-review/merge and submission checks remain outstanding. Repeat focused clean-checkout build/start/import verification after the reviewed refactor is committed. Full README consolidation, final effort and AI records remain Stage 06A work. No staging, commit, push or merge is performed in this stage.
+
+## Stage 05C.1 Phase 2 structural refactoring - 21 December 2026
+
+Starting baseline: clean `refactor/code-quality-and-architecture` at `a848e0e123a13755fee6bc72a79bbce8e714ce6a`; parent `feat/leave-management-workflows` remains at `5b92cd41c2047ba23db3e2bc1f5e992f0fcc8c45`. This frontend reorganization has completed developer-reported Stage 05C.2 runtime verification and the accepted Stage 05C.3 independent review. The two Low findings are addressed in Stage 05C.3A below; finalization remains pending.
+
+Application implementations now live under `frontend/src/features`: auth, workspace/navigation, dashboard, employee cancellation/legacy creation, shared leave calendar/list/detail/summary/API contracts, and manager table/filters/availability. Existing component paths and `lib/leave.ts` retain compatibility exports, including `LegacyCreate`. Routes and client boundaries are preserved. Listing/detail hooks retain the original state, effects, cleanup and handlers; calendar helpers, types and API handling are colocated without changing draft state ownership. Manager review remains integrated with shared request detail to preserve its state lifetime. Calendar views remain mounted while hidden.
+
+Global CSS is unchanged: shared selectors, dynamic status classes and responsive cascade need browser comparison before CSS Module migration. Django modules, models, transactions, queries and tests are unchanged; no backend extraction was justified in this pass. `.editorconfig` and root `AGENTS.md` document formatting, feature colocation, dependency boundaries and regression requirements; frontend-specific instructions remain intact.
+
+Executed against the refactored checkout: Django system check passed; `makemigrations --check --dry-run` reported no changes; `migrate --check` passed; all 98 backend tests passed in 38.950 seconds, with the isolated test database destroyed. Frontend ESLint, TypeScript and Next.js production build passed (12/12 static pages). Statement comparisons matched six extracted component bodies and two hook logic bodies to the formatting baseline. These checks do not establish visual equivalence.
+
+At the time of Stage 05C.1, browser discovery and Docker CLI access were unavailable to Codex, so runtime verification was deferred. Stage 05C.2 subsequently completed developer-reported rebuilt Docker runtime and backend verification, preservation of existing application records, all 23 targeted browser regression checklist items, and Employee and Manager interface verification, with no visual or functional regressions reported during those checks. These are developer-reported results, not independently observed browser or Docker results. No additional logs, timings, screenshots, request identifiers or record counts are claimed.
+
+Retained developer-side runtime verification procedure (Stage 05C.2 completion is reported above): first confirm this checkout's Compose project and port ownership; leave the retained clean-checkout project stopped. From the repository root, use the existing `.env` and volumes:
+
+```powershell
+docker compose config --quiet
+docker compose build backend frontend
+docker compose up -d --wait
+docker compose ps
+curl.exe -i http://localhost:3000/api/health/
+docker compose exec backend python manage.py check
+docker compose exec backend python manage.py makemigrations --check --dry-run
+docker compose exec backend python manage.py migrate --check
+docker compose exec backend python manage.py test accounts leave_requests --noinput
+```
+
+Record request/date counts and representative saved outcomes before rebuilding and compare them afterwards; use read-only inspection, not reseeding or resets. Verify both roles, session restoration/logout, calendar drafts/edit/unassign, submission, history/filter/pagination, approval/rejection/partial review, cancellation/conflict recovery, dashboard and availability. Use a separately authorized isolated QA database for record-changing browser scenarios. Compare desktop/mobile layout, dialogs, keyboard focus and retained table/calendar state. Do not delete either PostgreSQL volume. Repeat focused clean-checkout build/start/import verification after the reviewed refactor is committed; historical Stage 05B evidence applies to the earlier baseline only.
+
 > **Status:** Stages 00-04C implemented at `6cd8a9f`; functional development frozen. Stage 05A.3 records 20 developer-reported manual QA passes with no defects reported. Stage 05B reproducibility evidence is recorded below; remaining release gates are outstanding. Earlier sections retain historical evidence.
 
 ## Stage 05B.3 reproducibility record - 20-21 December 2026
